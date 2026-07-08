@@ -1,0 +1,47 @@
+                                                      Final exam Fomar
+
+
+                                                                 June 13th, 2023
+
+
+Problem:
+Consider a model of a bicycle consisting of three distinct rigid parts: the rear and front wheels ( {RW} ,
+{FW}) and the chassis {CH} (consider B1, B2, H, α and β as known data).
+
+   We describe the movement of the rear wheel by means
+   of the following transformations:
+                         trans[x,y,z].rx[θx ].ry[θy ].rz[θrz ]
+              {Lab}                        −→                    {RW }
+
+   involving the 6 degrees of freedom {x, y, z, θx , θy , θrz }.
+   For the chassis we use a reference frame {CH} attached
+   solidarly to it, with origin at the center of the rear wheel.
+   The movement of the chassis is described as
+           transl[x,y,z].rx[θx ].ry[θy ]
+   {Lab}           −→          {CH}, using five degrees of freedom which are common to {RW}. Finally,
+the movement of the front wheel is described by means of the degrees of freedom {x, y, z, θx , θy , θst , θf z },
+where the first five are the same ones used in the case of {RW } and we introduce 2 new ones: the steering
+angle θst acting on the front fork and the rotation angle of the front wheel θf z . The movement of the whole
+system is described via the time dependence of {x(t), y(t), z(t), θx (t), θy (t), θrz (t), θst (t), θf z (t)}.
+   The {Lab} frame, at rest, has its x axis pointing vertically upwards, the y axis pointing horizontally to
+the right, the z axis pointing inwards. For {θx , θy , θrz , θst , θf z } = 0 we have therefore that the {RW} frame
+has the same orientation than the {Lab} frame and so does {FW}.
+
+   1. Find the homogeneous transformation matrix T (θst , θfz ): {CH} → {F W } in terms of products of
+      elementary transformations.
+
+   2. Consider a point Pγ of the rear wheel of coordinates RW P = {R cos(γ), R sin(γ), 0}, where R is the
+      wheel radius. If the motorcycle moves in a straight line over a flat ground (the plane x = 0) and
+      {x(t) = R, y(t) = 0, z(t) = 0, θx (t) = 0, θy (t) = 0, θrz (t) = θ 6= 0}, which are the {Lab} coordinates
+      of point Pγ ?
+
+   3. For the general case of {x(t), y(t), z(t), θx (t), θy (t), θrz (t), θst (t), θf z (t)}, with θy (t) small enough in
+      absolute value that cos(θy (t)) > 0 (the motorcycle is now in a generic tilted position, with an
+      inclination angle less than 90 degrees): find the heigth (x coordinate in the Lab frame) of the point
+      Pγ , in terms of {x, y, z, θx , θy , θrz }.
+
+   4. Find the γ value of the point that is in contact with the ground in this case.
+
+
+                                                                         1
+

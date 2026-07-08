@@ -1,0 +1,119 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 5.2.7.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="2021-05-20T13:35:03.816467421"/>
+	<meta name="created" content="00:00:00">
+	<meta name="changed" content="2021-05-20T12:53:31.172800242">
+	<meta name="created" content="00:00:00">
+	<meta name="changed" content="2021-05-20T12:48:05.653559654">
+	<meta name="created" content="00:00:00">
+	<meta name="changed" content="2021-05-20T12:46:21.717662351">
+	<style type="text/css">
+		h2.ctl { font-family: "FreeSans" }
+	</style>
+</head>
+<body lang="en-IE" dir="ltr">
+<h2 class="western">Automatic computation of the jacobian. Solving
+the inverse kinematic problem by jacobian pseudo-inversion.</h2>
+<p><br/>
+The aim of this exercise is to obtain the jacobian of a
+system directly from its Denavit-Hartenberg table and to find the
+evolution of the system's internal variables by means of the
+pseudo-inversion technique of the jacobian, allowing a complex&nbsp;
+system to execute a prescribed movement. <br/>
+The system under
+consideration is the one depicted in the figure: 
+</p>
+<p><img src="jcb.jpg" name="Image1" align="bottom" width="783" height="507" border="0"/>
+
+<br/>
+&nbsp; 
+</p>
+<p>You have the scene described in the&nbsp; <b>jcb.pov</b>&nbsp;&nbsp;
+file, and its&nbsp; Denavit_Hartenberg&nbsp; table is contained in
+the <b>taula-DH</b>&nbsp; file.&nbsp; In this file the values of the
+joint angles are the ones represented in&nbsp; the figure, in which
+the position of the clamp (far edge; &quot;pinça&quot;), described
+using the Base system, is&nbsp; <i>(x=13, y=-0.5, z=0) </i>, and the
+direction of the clamp element is described by the unitary vector:
+<br/>
+<i>(sin 30º,-cos 30º, 0)</i>&nbsp; . 
+</p>
+<p>The exercise consists in generating an animated sequence where the
+arm clamp&nbsp; moves at constant speed from the starting position
+<i>(x=13, y=-0.5, z=0)</i>&nbsp; towards the&nbsp; final position
+<i>(x=4, y=-0.5, z=0) , </i>while the last element keeps maintaining
+a fixed orientation. 
+</p>
+<p>The length of all elements is <i>L =2</i>, except for the last one
+which is&nbsp; <i>L_pinça=L_clamp=1.56</i> . 
+</p>
+<p>In order to complete the exercise, you must solve the following
+points: 
+</p>
+<p>1) Specify a procedure, based on the homogeneous matrices between
+consecutive reference frames and its derivatives, which allow to find
+the jacobian for the system considered. In particular, you must
+identify three elements from the homogeneous matrix 0_T_clamp useful
+for the purpose of imposing the said conditions onto the trajectory.
+You can find some help in the jacobian_calculation.pdf notes.</p>
+<p>2) Write a code of your own which a) reads the file containing the
+DH table and computes the Jacobian matrix (3x9) for the values of the
+joint variables specified in the DH table. Note that you have the
+results for the starting position in the &quot;homogenous_matrices_checks&quot;
+directory, so that you can be sure that your code produces the
+expected results,<br/>
+and b) it solves the inverse kinematic problem
+by means of the pseudo-inversion method. In other words, you must
+obtain the increments of the 9 internal angular variables that give
+rise to the variations of the external variables specified by the
+desired trajectory&nbsp; (for example, you can divide the sequence in
+90 steps; then at each step your code will take care of updating the
+9 internal angular variables and dump them into the <b>jcb.pov</b>
+file). Again you have test-results for the starting position in the
+<i>jacobian_checks</i>&nbsp; directory. In particular, the file
+<i>complete_jacobian_results_first_step.dat</i> shows the results you
+should obtain for the jacobian in the starting configuration, and in
+the file <i>first_step.dat</i> you have the values for the change of
+the internal degrees of freedom that you should obtain in the first
+time step.</p>
+<p>3) Include in your program a do-loop inside which the full
+calculation of points 2 takes place,&nbsp; updating the data
+contained in the <b>jcb.pov</b> file, and issues a system command to
+the operating system which renders the image with pov-ray and renames
+it with a tag number, until the whole trajectory has been completed.
+Then&nbsp; create a sequence showing the movement. 
+</p>
+<p>4) Introduce the required changes in the algorithms so that the
+trajectory is subject to the additional constraints (only one of them
+applies at the same time):</p>
+<p>4a. The angle joint #5 is frozen to its initial value at all times
+(the remaining joints compensating this effect, so that the movement
+of the clamp remains unchanged). Hint: right after the jacobian
+matrix has been obtained, try zero-ising in your code any one of the
+9 columns of the jacobian, and let the rest of your code proceed
+intact (note that all following calculations will provide different
+results than in point 3).</p>
+<p>4b. Based on the last digit “d” of your DNI document greater
+or equal to 5: modify the algorithms so that the trajectory of the
+arm clamp&nbsp; moves at non-constant speed from the starting
+position <i>(x=13, y=-0.5, z=0)</i>&nbsp; towards the&nbsp; final
+position <i>(x=d, y=-0.5, z=0) , </i>while the last element keeps
+maintaining a fixed orientation. The intermediate x positions should
+be:<br/>
+x(i) = 13 + (8 i*i - 21*i*Nf + d*i*Nf) / (Nf*Nf), where i =
+0,...,Nf is the frame number, Nf is the number of frames you use, and
+d is the digit coming from you DNI number. 
+</p>
+<p>5) Write a report, including your name and DNI number, of points
+#1 and #4, and deliver it together with your codes and animations of
+points 2, 3 and 4. <br/>
+&nbsp; <br/>
+&nbsp; 
+</p>
+</body>
+</html>

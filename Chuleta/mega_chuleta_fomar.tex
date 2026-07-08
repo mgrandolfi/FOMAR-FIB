@@ -1,0 +1,525 @@
+\documentclass[a4paper,landscape]{article}
+\usepackage[margin=0.34cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{multicol}
+\usepackage{array,booktabs}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{lmodern}
+\usepackage{anyfontsize}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{0.14cm}
+\setlength{\columnseprule}{0.08pt}
+\setlength{\abovedisplayskip}{1pt}
+\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\setlength{\arraycolsep}{1.4pt}
+\renewcommand{\arraystretch}{0.73}
+\setlist{nosep,leftmargin=5pt,itemsep=0pt,topsep=0pt,parsep=0pt}
+\newcommand{\sect}[1]{\vspace{1pt}{\colorbox{black!12}{\parbox{\linewidth}{\bfseries #1}}}\vspace{1pt}}
+\newcommand{\mini}[1]{{\bfseries #1}}
+\newcommand{\T}{^{T}}
+\newcommand{\inv}{^{-1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\cosa}{\cos\alpha}
+\newcommand{\sina}{\sin\alpha}
+\newcommand{\ct}{\cos\theta}
+\newcommand{\st}{\sin\theta}
+\newcommand{\cx}{c_x}\newcommand{\sx}{s_x}
+\newcommand{\cy}{c_y}\newcommand{\sy}{s_y}
+\newcommand{\cz}{c_z}\newcommand{\sz}{s_z}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vx}[1]{[#1]_\times}
+\newcommand{\mat}[1]{\begin{bmatrix}#1\end{bmatrix}}
+\begin{document}
+\fontsize{4.55}{4.95}\selectfont
+
+\begin{center}
+{\bfseries FOMAR MEGA-CHULETA FINAL -- CARA A: CINEMATICA, DH, JACOBIANOS, CONTACTO}
+\end{center}
+\begin{multicols*}{3}
+\sect{Patrones de los 4 finales}
+\begin{tabular}{@{}p{.13\linewidth}p{.82\linewidth}@{}}
+2021& DH de manipulador + coordenadas relativas; aro en contacto: punto generico, minimo de altura, no deslizamiento, energia.\\
+2023& Bicicleta/moto: productos de transformaciones, punto de rueda $P_\gamma$, altura y $\gamma$ de contacto.\\
+2024& Brazo-hombro: DH + Jacobiano por derivadas; coche-impacto: momento angular respecto al punto de contacto.\\
+2025& Sistema 3R: DH + Jacobiano/ecuaciones de restriccion; bala-esfera: tensor de inercia y conservacion de $L$.
+\end{tabular}
+\mini{Prioridad si vas justo:} (1) escribir productos $T$ correctos, (2) DH tabla y frames, (3) Jacobiano como derivada de productos, (4) $v=\omega\times r$, $L=r\times mv$, $I_O=I_{CM}+M((r^2)I-rr^T)$.
+
+\sect{Receta para rascar puntos}
+Si no sabes multiplicar todo: define frames, escribe la cadena completa de matrices elementales, marca el vector/columna que se pide. En Jacobiano: $J_{aj}=\partial X_a/\partial\theta_j$ y basta a menudo indicar que se sustituye una matriz por su derivada. En dinamica: dibuja $O$, $CM$, $r$, $v$, $\omega$; escribe $L_O=M r_{CM}\times v_{CM}+I_{CM}\omega$ o $L_O=I_O\omega$ si $O$ es centro instantaneo.
+
+\sect{Notacion de transformaciones}
+${}^{A}\!p={}^{A}\!T_B\,{}^{B}\!p$, con $p_h=(x,y,z,1)^T$.
+\[
+{}^{A}\!T_B=\mat{R&p\\0\,0\,0&1},\quad
+{}^{A}\!p=R\,{}^{B}\!p+p_B^A,\quad
+{}^{A}\!T_C={}^{A}\!T_B\,{}^{B}\!T_C.
+\]
+Inversa:
+\[
+T\inv=\mat{R^T&-R^T p\\0\,0\,0&1}.
+\]
+Transformacion relativa:
+\[
+{}^A\!T_C=({}^W\!T_A)\inv\,{}^W\!T_C.
+\]
+Columnas de $R={}^{A}\!R_B$: ejes de $B$ escritos en $A$. Checks: $R^TR=I$, $\det R=+1$, columnas ortonormales. Punto del origen de $B$ visto desde $A$: 4a columna de ${}^{A}T_B$.
+
+\sect{Matrices elementales}
+\[
+T_x(a)=\mat{1&0&0&a\\0&1&0&0\\0&0&1&0\\0&0&0&1},\ 
+T_y(b)=\mat{1&0&0&0\\0&1&0&b\\0&0&1&0\\0&0&0&1},\ 
+T_z(d)=\mat{1&0&0&0\\0&1&0&0\\0&0&1&d\\0&0&0&1}.
+\]
+\[
+R_x(\phi)=\mat{1&0&0&0\\0&c&-s&0\\0&s&c&0\\0&0&0&1},\ 
+R_y(\phi)=\mat{c&0&s&0\\0&1&0&0\\-s&0&c&0\\0&0&0&1},\ 
+R_z(\phi)=\mat{c&-s&0&0\\s&c&0&0\\0&0&1&0\\0&0&0&1}.
+\]
+Orden: en $p' = A B C\,p$, la matriz $C$ actua primero sobre el vector. Si el enunciado dice $trans[x,y,z].rx[\theta_x].ry[\theta_y].rz[\theta_z]$, escribe $T_xT_yT_zR_xR_yR_z$ segun la convencion del curso y aplica por la derecha al punto.
+
+\sect{Derivadas de rotaciones}
+\[
+R'_z=\mat{-s&-c&0\\c&-s&0\\0&0&0},\quad
+R'_x=\mat{0&0&0\\0&-s&-c\\0&c&-s},\quad
+R'_y=\mat{-s&0&c\\0&0&0\\-c&0&-s}.
+\]
+En 4x4, mete esas $3\times3$ arriba izq. y ceros en la columna/ultima fila. Para $\theta=0$: $R'_z(0)=\mat{0&-1&0\\1&0&0\\0&0&0}$, $R'_x(0)=\mat{0&0&0\\0&0&-1\\0&1&0}$, $R'_y(0)=\mat{0&0&1\\0&0&0\\-1&0&0}$.
+
+\sect{Denavit-Hartenberg del curso}
+Reglas rapidas: (1) $z_i$ sobre eje de junta $i$; (2) $x_i$ sobre perpendicular comun entre $z_i,z_{i+1}$, o normal al plano si se cortan; (3) $y_i$ con regla mano derecha; (4) origen en interseccion/perpendicular; (5) base conveniente; (6) herramienta al final si hace falta.
+
+Convencion proximal de los apuntes:
+\[
+{}^{i-1}\!T_i=R_x(\alpha_{i-1})\,T_x(a_{i-1})\,R_z(\theta_i)\,T_z(d_i).
+\]
+\[
+{}^{i-1}\!T_i=
+\mat{
+c_\theta&-s_\theta&0&a\\
+c_\alpha s_\theta&c_\alpha c_\theta&-s_\alpha&-d s_\alpha\\
+s_\alpha s_\theta&s_\alpha c_\theta&c_\alpha&d c_\alpha\\
+0&0&0&1}.
+\]
+Tabla: fila $i$ contiene $(\alpha_{i-1},a_{i-1},\theta_i,d_i)$. Revoluta: variable $\theta_i$. Prismatica: variable $d_i$. Cadena:
+\[
+{}^0\!T_N={}^{0}\!T_1\,{}^{1}\!T_2\cdots{}^{N-1}\!T_N.
+\]
+Coordenadas de base en sistema 3:
+\[
+{}^3p_{B}=({}^B\!T_3)\inv\mat{0\\0\\0\\1}.
+\]
+Si se pide ``producto de elementales'', no multipliques: deja $R_xT_xR_zT_z\cdots$ claro y completo.
+
+\sect{Ejemplo RR plano}
+\[
+{}^0T_W=R_z(\theta_1)T_x(L_1)R_z(\theta_2)T_x(L_2),
+\quad x=L_1c_1+L_2c_{12},\quad y=L_1s_1+L_2s_{12}.
+\]
+IK 2R:
+\[
+\cos\theta_2={x^2+y^2-L_1^2-L_2^2\over2L_1L_2},\quad
+\theta_1=\operatorname{atan2}(y,x)-\operatorname{atan2}(L_2s_2,L_1+L_2c_2).
+\]
+Dos soluciones: codo arriba/abajo por $\pm\arccos$.
+
+\sect{Jacobiano por derivada de productos}
+Si $X(\theta)=\Pi_k A_k(\theta_k)\,p$:
+\[
+{\partial X\over\partial\theta_j}=A_1\cdots A_{j-1}\,A'_j\,A_{j+1}\cdots A_n\,p.
+\]
+Para posicion de mano usa las 3 primeras componentes. Para orientacion/eje, deriva la columna de $R$ que representa el eje pedido. Si piden valores numericos en $\theta=0$, sustituye $s=0,c=1$.
+
+Metodo geometrico clasico para robot:
+\[
+J_{v,j}=\begin{cases} z_{j-1}\times(p_e-p_{j-1})&\text{revoluta}\\ z_{j-1}&\text{prismatica}\end{cases},\quad
+J_{\omega,j}=\begin{cases} z_{j-1}&\text{revoluta}\\0&\text{prismatica}\end{cases}
+\]
+Todo escrito en base. $p_{j-1}$ y $z_{j-1}$ salen de ${}^0T_{j-1}$: columna 4 y columna 3 de $R$.
+
+\sect{Linealizacion y restricciones}
+\[
+\Delta X=J(\theta)\Delta\theta,\quad X(\theta+\Delta\theta)\approx X(\theta)+J\Delta\theta.
+\]
+Si un eje/vector debe quedar constante: $n(\theta)=R(\theta)e$ y $\Delta n=J_n\Delta\theta=0$. Si $\Delta\theta_1=\omega\Delta t$ conocido:
+\[
+0=J_{:,1}\Delta\theta_1+J_{:,2}\Delta\theta_2+J_{:,3}\Delta\theta_3.
+\]
+Elige 2 o 3 ecuaciones independientes y resuelve. En examen vale decir donde estan los elementos: $J_{a j}$ son componentes de $\partial n_a/\partial\theta_j$ o $\partial p_a/\partial\theta_j$ obtenidos sustituyendo $A_j$ por $A'_j$.
+
+\sect{Pseudoinversa / redundancia}
+Si $m<n$ y $J$ tiene rango completo:
+\[
+\Delta\theta=J^\dagger\Delta X=J^T(JJ^T)\inv\Delta X.
+\]
+Algoritmo: $A=JJ^T$; $B=A\inv$; $u=B\Delta X$; $\Delta\theta=J^Tu$. Ponderada con $Q=\operatorname{diag}(q_i)$:
+\[
+J_m=JQ,\quad \Delta\theta(Q)=QJ_m^T(J_mJ_m^T)\inv\Delta X.
+\]
+$q_i=0$ bloquea articulacion, $q_i$ grande favorece movimiento. Singularidad: $JJ^T$ casi no invertible. Damped least squares:
+\[
+\Delta\theta=J^T(JJ^T+\lambda^2I)\inv\Delta X.
+\]
+Manipulabilidad: $w=\sqrt{\det(JJ^T)}$; $w\to0$ mala postura.
+
+\sect{Producto vectorial compacto}
+\[
+a\times b=\vx{a}b,\quad
+\vx{a}=\mat{0&-a_3&a_2\\a_3&0&-a_1\\-a_2&a_1&0}.
+\]
+Identidad clave:
+\[
+a\times(b\times c)=b(a\cdot c)-c(a\cdot b),\quad
+r\times(\omega\times r)=((r\cdot r)I-rr^T)\omega.
+\]
+
+\sect{Puntos de rueda/aro y contacto}
+Punto generico en rueda/aro:
+\[
+{}^S\!P_\gamma=\mat{R\cos\gamma\\R\sin\gamma\\0\\1},\quad
+{}^{Lab}\!P_\gamma=T(q)\,{}^S\!P_\gamma.
+\]
+Altura = componente vertical (en estos finales suele ser $x$): $h(\gamma)=e_x^T\,{}^{Lab}P_\gamma$. Contacto con suelo: minimizar $h$:
+\[
+{dh\over d\gamma}=0,\quad {d^2h\over d\gamma^2}>0,\quad h=0 \text{ si el suelo es }x=0.
+\]
+Rodadura sin deslizar: el punto material en contacto tiene velocidad nula:
+\[
+{d\over dt}P_c(q(t),\gamma_c(t))=0
+\]
+si $\gamma_c$ identifica siempre el punto material. Si usas la expresion ya simplificada del punto de contacto geometrico, impone $\dot P_c=0$.
+
+\sect{Final 2023: rueda bicicleta}
+Para $T=T(x,y,z)R_x(\theta_x)R_y(\theta_y)R_z(\theta_{rz})$ y eje vertical $x$:
+\[
+h(\gamma)=x+R\cos\theta_y\cos(\gamma+\theta_{rz}).
+\]
+Si $\cos\theta_y>0$, minimo:
+\[
+\gamma_c=\pi-\theta_{rz}\quad(\operatorname{mod}2\pi),\quad h_{min}=x-R\cos\theta_y.
+\]
+Movimiento recto con $x=R,y=z=0,\theta_x=\theta_y=0,\theta_{rz}=\theta$:
+\[
+P_\gamma^{Lab}=\mat{R+R\cos(\gamma+\theta)\\R\sin(\gamma+\theta)\\0\\1}.
+\]
+Transformacion chasis $\to$ rueda delantera: escribe desde centro rueda trasera: traslaciones por geometria conocida $(B_1,B_2,H,\alpha,\beta)$, giro de direccion $R_x/R_y/R_z(\theta_{st})$ segun eje de la horquilla, avance a centro de rueda delantera, giro propio $R_z(\theta_{fz})$. Aunque no multipliques, pon todos los eslabones.
+
+\sect{Final 2021: aro}
+Si el enunciado da/espera:
+\[
+P_c=\mat{x-R\cos\theta_y\\ y-R\sin\theta_x\sin\theta_y\\ z+R\cos\theta_x\sin\theta_y}.
+\]
+No deslizamiento:
+\[
+\dot x=-R\sin\theta_y\,\dot\theta_y,
+\]
+\[
+\dot y=R(\cos\theta_x\sin\theta_y\,\dot\theta_x+\sin\theta_x\cos\theta_y\,\dot\theta_y),
+\]
+\[
+\dot z=R(\sin\theta_x\sin\theta_y\,\dot\theta_x-\cos\theta_x\cos\theta_y\,\dot\theta_y).
+\]
+Como $x_c=0$: $x=R\cos\theta_y$. Altura del CM $h=x=R\cos\theta_y$ y
+\[
+V=MgR\cos\theta_y.
+\]
+Energia cinetica dada:
+\[
+K={1\over8}MR^2\dot\theta_x^2(5-3\cos2\theta_y)+MR^2\dot\theta_x\dot\theta_z\sin\theta_y+{3\over4}MR^2\dot\theta_y^2+{1\over2}MR^2\dot\theta_z^2.
+\]
+
+\sect{Angulos Euler / gimbal}
+Secuencia ZXY: $R=R_z(\theta_z)R_x(\theta_x)R_y(\theta_y)$. Gimbal lock cuando dos ejes se alinean, p.ej. $\theta_x=90^\circ$:
+\[
+R=R_z(\theta_z)R_x(90^\circ)R_y(\theta_y)
+\]
+depende de combinaciones como $\theta_y+\theta_z$; se pierde un grado independiente.
+
+\sect{Trig y aproximaciones}
+$c_{12}=c_1c_2-s_1s_2$, $s_{12}=s_1c_2+c_1s_2$. Para incrementos pequenos: $\sin(\theta+\Delta)\approx s+c\Delta$, $\cos(\theta+\Delta)\approx c-s\Delta$. Grados: $90^\circ=\pi/2$, $30^\circ=\pi/6$, $45^\circ=\pi/4$, $15^\circ=\pi/12$.
+
+\sect{Plantillas de respuesta}
+\mini{Si piden DH:} ``Tomo $z_i$ en el eje de la junta $i$, $x_i$ en la perpendicular comun y $y_i=z_i\times x_i$. Con la convencion DH proximal:'' tabla $(\alpha_{i-1},a_{i-1},\theta_i,d_i)$ y cadena ${}^0T_N=\prod_i{}^{i-1}T_i$. Si hay pinza/mano: ${}^0T_W={}^0T_N{}^NT_W$.
+
+\mini{Si piden coordenadas de un punto:} escribe primero el punto homogeneo en su frame, luego multiplica:
+\[
+{}^A p={}^AT_B\,{}^B p,\qquad {}^B p=({}^AT_B)^{-1}{}^A p.
+\]
+Si el punto es el origen de un frame, su posicion es la 4a columna de la matriz.
+
+\mini{Si piden Jacobiano:} define $X(\theta)$, pon $J_{ij}=\partial X_i/\partial\theta_j$, y explica:
+\[
+{\partial\over\partial\theta_j}(A_1\cdots A_j\cdots A_n p)
+=A_1\cdots A'_j\cdots A_np.
+\]
+Con eso ya hay procedimiento aunque no multipliques todo.
+
+\mini{Si piden mantener una direccion/eje fijo:} si $n=R(\theta)e$ entonces $\Delta n=J_n\Delta\theta=0$. Si una $\Delta\theta_k$ viene dada, la sustituyes y resuelves las otras:
+\[
+J_{free}\Delta\theta_{free}=-J_{known}\Delta\theta_{known}.
+\]
+
+\sect{Checks rapidos de cinematica}
+Rotaciones: columnas longitud 1 y perpendiculares; si $\theta=0$, una articulacion suele dejar ejes alineados. Producto $T$: la ultima fila siempre $(0,0,0,1)$. Una traslacion escrita despues de una rotacion se hace en el sistema ya rotado si trabajas con productos por la derecha. Si sale una distancia negativa rara, revisa signo de $x_i$ o de la perpendicular comun.
+
+\sect{Triage en examen}
+Lee cada apartado y etiqueta: DH / punto con $T$ / Jacobiano / contacto / dinamica. Empieza por lo mecanico. Si hay figura complicada, declara frames razonables y escribe ``con esta eleccion''. Si no sale el numero final, deja la expresion matricial completa y rodea que columna/componente se usaria. En restricciones, no intentes resolver mentalmente: escribe $J\Delta\theta=b$. En contacto, busca siempre ``altura minima'' y luego ``velocidad cero''. En dinamica, elige origen $O$ que mate torques impulsivos.
+
+\mini{Frase salvavidas:} ``Todos los vectores anteriores estan expresados en el sistema base; por tanto las sumas, productos vectoriales y derivadas son consistentes.'' Esto evita perder puntos por frames ambiguos.
+
+\end{multicols*}
+\newpage
+\begin{center}
+{\bfseries FOMAR MEGA-CHULETA FINAL -- CARA B: DINAMICA DE SOLIDO RIGIDO, IMPACTOS, ENERGIA}
+\end{center}
+\begin{multicols*}{3}
+\sect{Cinematica de solido rigido}
+Movimiento instantaneo: velocidad de cualquier punto $P$:
+\[
+v_P=v_O+\omega\times(r_P-r_O).
+\]
+Si $O$ es centro instantaneo de rotacion o punto fijo: $v_P=\omega\times r_{OP}$. Entre dos puntos:
+\[
+v_2-v_1=\omega\times(r_2-r_1).
+\]
+Aceleracion:
+\[
+a_P=a_O+\dot\omega\times r+\omega\times(\omega\times r).
+\]
+
+\sect{Centro de masas}
+\[
+M=\sum_i m_i,\quad r_{CM}={1\over M}\sum_i m_i r_i,\quad v_{CM}={1\over M}\sum_i m_i v_i,\quad P=Mv_{CM}.
+\]
+Descomposicion $r_i=r_{CM}+r'_i$, $\sum m_ir'_i=0$, $\sum m_iv'_i=0$.
+
+\sect{Momento angular}
+Punto masa:
+\[
+L_i=r_i\times m_i v_i.
+\]
+Solido respecto al CM:
+\[
+L_{CM}=I_{CM}\omega,\quad K={1\over2}Mv_{CM}^2+{1\over2}\omega^TI_{CM}\omega.
+\]
+Respecto a un origen $O$:
+\[
+L_O=M r_{CM/O}\times v_{CM}+I_{CM}\omega.
+\]
+Si $O$ es punto fijo/centro instantaneo:
+\[
+v_{CM}=\omega\times r,\quad L_O=I_O\omega.
+\]
+Torque:
+\[
+\tau_O={dL_O\over dt}.
+\]
+En impacto corto, si el impulso externo pasa por $O$ o $O$ es el punto de contacto, se conserva $L_O$ durante el choque.
+
+\sect{Tensor de inercia}
+Formula discreta:
+\[
+I_{ab}=\sum_i m_i\big((r_i\cdot r_i)\delta_{ab}-x_{ia}x_{ib}\big).
+\]
+Matriz:
+\[
+I=\sum_i m_i\mat{y_i^2+z_i^2&-x_iy_i&-x_iz_i\\-x_iy_i&x_i^2+z_i^2&-y_iz_i\\-x_iz_i&-y_iz_i&x_i^2+y_i^2}.
+\]
+Teorema ejes paralelos (Steiner), de CM a $O$:
+\[
+I_O=I_{CM}+M\left((d\cdot d)I_3-dd^T\right),\quad d=r_{CM/O}.
+\]
+Expandido:
+\[
+M\mat{d_2^2+d_3^2&-d_1d_2&-d_1d_3\\-d_1d_2&d_1^2+d_3^2&-d_2d_3\\-d_1d_3&-d_2d_3&d_1^2+d_2^2}.
+\]
+Cambio de orientacion de tensor:
+\[
+I^{Lab}=R\,I^{Body}\,R^T.
+\]
+
+\sect{Inercias tipicas}
+Barra delgada longitud $L$ sobre eje $x$:
+\[
+I_{CM}=\operatorname{diag}(0,{1\over12}ML^2,{1\over12}ML^2),\quad I_{\text{extremo}}={1\over3}ML^2.
+\]
+Disco/cilindro macizo radio $R$, eje $z$:
+\[
+I_z={1\over2}MR^2,\quad I_x=I_y={1\over4}MR^2\text{ (disco fino)}.
+\]
+Aro fino en plano $xy$:
+\[
+I_z=MR^2,\quad I_x=I_y={1\over2}MR^2.
+\]
+Esfera maciza:
+\[
+I_x=I_y=I_z={2\over5}MR^2.
+\]
+Esfera hueca fina: $I={2\over3}MR^2$. Caja con ejes principales: usa la diagonal que den.
+
+\sect{Contribucion de $L_z$}
+Para $r=(x,y,z)$, $\omega=(w_x,w_y,w_z)$, $v=\omega\times r$:
+\[
+v=(w_yz-w_zy,\;w_zx-w_xz,\;w_xy-w_yx).
+\]
+\[
+L_z=m(xv_y-yv_x)=m\big[-xz\,w_x-yz\,w_y+(x^2+y^2)w_z\big].
+\]
+En general:
+\[
+r\times m(\omega\times r)=m((r^2)I-rr^T)\omega.
+\]
+Esto justifica $L=I\omega$.
+
+\sect{Conservacion en choques}
+Lineal si no hay impulso externo neto:
+\[
+\sum p^-=\sum p^+.
+\]
+Angular respecto a $O$ si torque impulsivo externo sobre $O$ es cero:
+\[
+L_O^-=L_O^+.
+\]
+Energia cinetica NO suele conservarse en choques inelasticos. Si punto queda pegado a pared/suelo y actua como pivote instantaneo: despues $v_{CM}^+=\omega^+\times r_{CM/O}$ y $L_O^+=I_O\omega^+$.
+
+\sect{Final 2024: coche contra pared}
+Datos tipicos: $O$ punto de contacto, ejes paralelos a $C$, matriz ${}^{C}T_O=[I,p_O^C]$. Entonces:
+\[
+r_{CM/O}^O=-p_O^C \quad\text{(si ejes paralelos)}.
+\]
+Antes:
+\[
+L_O^-=M r_{CM/O}\times v_{CM}^-+I_{CM}\omega^-.
+\]
+Durante choque:
+\[
+L_O^+=L_O^-.
+\]
+Calcula:
+\[
+I_O=I_{CM}+M((r\cdot r)I-rr^T),\quad \omega^+=I_O^{-1}L_O^-,
+\]
+\[
+v_{CM}^+=\omega^+\times r_{CM/O}.
+\]
+Si preguntan ``justifica'': el impulso de pared pasa por $O$, luego su momento respecto a $O$ es cero; la gravedad durante el instante de choque despreciable.
+
+\sect{Final 2025: esfera + bala}
+Esfera maciza masa $M$, radio $R$, centro a altura $h$ sobre pivote $P$:
+\[
+I_{11}=I_{33}={2\over5}MR^2+Mh^2,\quad I_{22}={2\over5}MR^2.
+\]
+Si $\omega$ posterior conocida:
+\[
+L_P^+=I_P\omega.
+\]
+Bala antes:
+\[
+L_P^-=r\times m v,\quad |v|=v_0,\quad L_P^-=L_P^+.
+\]
+Resolver mecanicamente: define $a=L/m$ y resuelve $r\times v=a$.
+\[
+v_p=-{r\times a\over r\cdot r},\quad v=v_p+\lambda r,
+\]
+\[
+\lambda=\pm\sqrt{ {v_0^2-\|v_p\|^2\over r\cdot r} }.
+\]
+Si salen dos soluciones, usa el sentido fisico de la bala; si no lo dan, menciona ambas.
+
+Numeros del final 2025: $I_{11}=I_{33}=0.2765625$, $I_{22}=0.046875$ kg m$^2$.
+\[
+L=(0.388761,-0.055386,1.078527).
+\]
+Con $r=(0.06,0.168,-0.013)$ m, $m=0.0102$, $|v|=750$:
+\[
+v\approx(-416.08,597.28,180.65)\ \text{o}\ (-690.00,-169.70,240.00)\ {\rm m/s}.
+\]
+
+\sect{Lagrange}
+Coordenadas generalizadas $q_i$:
+\[
+\mathcal L=K-V,\quad {d\over dt}{\partial\mathcal L\over\partial\dot q_i}-{\partial\mathcal L\over\partial q_i}=Q_i^{nc}.
+\]
+Si no hay fuerzas no conservativas, RHS $=0$. Fuerza generalizada por fuerza $F$ en punto $r(q)$:
+\[
+Q_i=F\cdot{\partial r\over\partial q_i}.
+\]
+Potencial gravitatorio: $V=Mgh$. Rodadura sin deslizar: $s=R\phi$, $\dot s=R\dot\phi$, $\omega=\dot s/R$.
+
+\sect{Rodadura y energia}
+Anillo bajando plano inclinado:
+\[
+K={1\over2}M\dot s^2+{1\over2}I_{CM}\omega^2,\quad I_{aro}=MR^2,\quad \omega=\dot s/R
+\]
+\[
+K=M\dot s^2,\quad V=-Mgs\sin\alpha,\quad \ddot s={1\over2}g\sin\alpha.
+\]
+Cilindro macizo:
+\[
+I={1\over2}MR^2,\quad K={3\over4}M\dot s^2,\quad \ddot s={2\over3}g\sin\alpha.
+\]
+Con rozamiento viscoso $F=-b\dot x$: $Q_x=-b\dot x$.
+
+\sect{Momento angular orbital + spin}
+Si un solido tiene CM en $r$ con velocidad $v$ y ademas gira:
+\[
+L_O=r\times Mv+I_{CM}\omega.
+\]
+Si $r\perp v$: $|L_{orb}|=Mrv$. Fuerza central: $\tau=r\times F=0$, luego $L$ se conserva. En peri/afelio:
+\[
+mr_pv_p=mr_av_a\Rightarrow v_a={r_pv_p\over r_a}.
+\]
+
+\sect{Problemas de radio variable}
+Si no hay torque alrededor del eje:
+\[
+L_z=mr^2\omega=\text{cte},\quad \omega_f=\omega_i{r_i^2\over r_f^2}.
+\]
+Tension para movimiento circular:
+\[
+T=m\omega^2r={m r_i^4\omega_i^2\over r^3}.
+\]
+Si $I(t)$ cambia y hay torque $\tau$:
+\[
+{d\over dt}(I\dot\theta)=\tau.
+\]
+
+\sect{Pendulo/actuador rapido}
+Barra delgada longitud $L$ pivotada en extremo:
+\[
+I={1\over3}mL^2,\quad \tau=I\ddot\theta+mg{L\over2}\sin\theta.
+\]
+Punto masa pendulo longitud $l$:
+\[
+K={1\over2}ml^2\dot\theta^2,\quad V=-mgl\cos\theta,\quad ml^2\ddot\theta=-mgl\sin\theta.
+\]
+Si $l=l(t)$:
+\[
+K={1\over2}m(\dot l^2+l^2\dot\theta^2),\quad
+ml^2\ddot\theta+2ml\dot l\dot\theta=-mgl\sin\theta.
+\]
+
+\sect{Matrices e inversas 2x2/3x3}
+\[
+\mat{a&b\\c&d}^{-1}={1\over ad-bc}\mat{d&-b\\-c&a}.
+\]
+Sistema $A x=b$: si es 2x2, usa lo anterior. Para 3x3 diagonal, trivial. Si aparece $I_O^{-1}L$, y $I_O$ no diagonal, puedes dejar ``$\omega=I_O^{-1}L$'' si el ejercicio no exige numerico completo; da puntos por procedimiento.
+
+\sect{Unidades y checks}
+Longitudes en m, masas kg, angulos rad, $\omega$ rad/s. $I$ kg m$^2$, $L$ kg m$^2$/s, $K,V$ J, torque N m. Checks rapidos: $L$ debe ser perpendicular a $r$ si viene de $r\times mv$; $I$ simetrica; terminos diagonales positivos; $K\ge0$; en rotaciones $\det R=1$.
+
+\sect{Errores que quitan puntos faciles}
+No mezclar sistema donde estan escritos los vectores: antes de sumar/cruzar, todos en el mismo frame. No poner $I_{CM}\omega$ si el origen pedido no es CM salvo que anadas $Mr\times v$. No usar grados dentro de derivadas: radianes. No olvidar el $1$ homogeneo. En DH, una fila por junta; si hay herramienta, anade $T_{tool}$ al final.
+
+\sect{Plan de 24h}
+1) Memoriza matrices $R_x,R_y,R_z$, inversa $T^{-1}$, DH y Jacobiano por derivada. 2) Haz mecanicamente un problema DH/Jacobiano de 2024/2025. 3) Haz mecanicamente 2024 coche y 2025 bala: son plantillas. 4) Si queda tiempo, rueda/contacto 2021/2023: punto $P_\gamma$, altura, minimo, $\dot P=0$.
+
+\end{multicols*}
+\end{document}

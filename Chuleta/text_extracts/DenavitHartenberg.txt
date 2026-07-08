@@ -1,0 +1,307 @@
+                                   The Denavit Hartenberg Convention
+
+                                            Ravi Balasubramanian
+                                               ravib@cmu.edu
+                                              Robotics Institute
+                                          Carnegie Mellon University
+
+
+1 Why do Denavit Hartenberg (DH)?
+Last class, Matt did forward kinematics for the simple RR arm. The process seemed intuitive and easy. But the
+drawback with such a technique is that it is not amenable to automation. We would like to have a procedure that
+is handy for complex mechanisms also.
+
+
+2 A Systematic Approach to Forward Kinematics
+Ideally, we would like to know the position and orientation of each link as the mechanism moves. This can be
+done by attaching frames to each link and computing how the frames change as the robot moves. For this, we need
+to know how the frames change with the mechanism parameters. Intuitively, it seems good to parametrize the
+relationship between two adjacent links (frames), so that we can move from one link to another. Thus, ultimately,
+we will have a table of parameters that defines the relationship between two adjacent frames (links).
+
+Here are the steps:
+   1. Attach Frame i to Link i.
+               (i−1)
+   2. Define i    T (qi ) for each link, where qi is the joint coordinate θi or di for revolute and prismatic joints
+      respectively.
+                              (N−1)
+   3. Compute 0N T =01 T · · · N      T
+The frame assignment can be done any way, but it makes sense to have a systematic procedure for fixing frames
+onto links.
+
+2.1   The Denavit Hartenberg Rules
+There are two versions of the DH rules.
+   1. Proximal
+
+   2. Distal
+The main difference between the two is the labelling of the indices. We will be using the Proximal system.
+
+Here are the DH frame-fixing rules (from Craig p77):
+   1. Identify the Joint axes and imagine infinite lines along them. For steps 2-5, consider two of these neighboring
+      lines (at axes i and (i + 1)).
+
+                                                         1
+   2. Identify the common perpendicular between them, or point of intersection. At the point of intersection, or
+      at the point where the common perpendicular meets the ith axis, assign the frame origin.
+
+   3. Assign axis Ẑi pointing along the joint axis i .
+
+   4. Assign axis X̂i pointing along the common perpendicular, or if the axes intersect, assign X̂i to be normal to
+      the plane containing the two axes.
+
+   5. Assign Ŷi to complete a right-hand coordinate system.
+
+   6. Assign {0} to match {1} when the first joint variable is zero. For N, choose an origin location and XˆN
+      direction freely, keeping as many linkage parameters zero.
+
+Aside: Lines in Space
+The relationship between two lines in space is given by the common perpendicular between them (Figure 1). a
+gives the shortest distance between the lines and α the angle between the lines.
+
+
+
+                                                   l_1
+                                                                              l_2
+                                                           a
+
+                                                            alpha
+
+
+                                      Figure 1: Common Perpendicular of Two Lines
+
+
+
+                        (i−1)
+2.2    Formula for i            T
+It is noticed that frame i T can be reached from (i−1) T by executing the following motions all in the moving frame
+(Figure 2).
+
+       Step #1: Rotate about X(i−1) by α(i−1) .
+
+       Step #2: Translate along X(i−1) by a(i−1) .
+
+       Step #3: Rotate about Zi by θi .
+
+       Step #4: Translate along Zi by di .
+
+Thus, we have
+(i−1)
+i     T (α, a, θ, d) = Rot(αi , X(i−1) ) · Trans(a(i−1) , X(i−1) ) · Rot(θi , Zi ) · Trans(di , Zi )
+                                           (i−1)                                (i−1)
+Now that we have a expression for i       T , we can easily compute i                   T (the 4x4 matrix) by multiplying the
+matrices out to get eqn. 3.6 (Craig p84).
+
+                                                                2
+                                                                        Z_i
+                                                                                 X_i
+                                                                       {i}
+                                                                                 theta_i
+
+
+
+                      alpha_(i−1)                                               d_i
+                                      Z_(i−1)
+
+                   {i−1}                                                          X_(i−1)
+
+                                        a_(i−1)
+
+                                      Figure 2: Transform from Frame i-1 to i
+
+
+2.3     Physical Meaning of DH parameters
+If the DH frames are assigned properly, then :
+
+                                    ˆ measured along X̂i
+      • ai = distance from Ẑi to Zi+1
+
+      • αi = angle between Ẑi and Zi+1
+                                     ˆ measured about X̂i
+
+                             ˆ to X̂i measured along Ẑi
+      • di = distance from Xi−1
+
+      • θi = angle between Xi−1
+                             ˆ and X̂i measured about Ẑi
+
+
+
+3 Example: Two Link RR Arm
+Now, let’s do an example. Lets compare the answers from two techniques for the Revolute-Revolute arm.
+
+
+3.1     Plain Old Trigonometry
+Referring to Figure 3, we have
+
+                                                 x = l1 c1 + l2 c12
+                                                 y = l1 s1 + l2 s12                                     (1)
+
+
+
+
+                                                           3
+                                               y                          (x,y)
+
+
+                                                                    l_2
+                                                                          theta_2
+
+
+
+                                                         l_1
+                                                                theta_1
+                                                                            x
+
+
+                                                         Figure 3: RR Arm
+
+
+
+3.2      Denavit Hartenberg
+
+
+We follow the rules outlined by the convention. Refer to Figure 4. We note the following:
+
+
+
+
+      1. Zˆ1 , Zˆ2 on joint axes 1 and 2 respectively.
+
+
+
+
+      2. Zˆ0 = Zˆ1
+
+
+
+
+      3. Xˆ0 common perpendicular to Zˆ0 and Zˆ1 .
+
+
+
+
+      4. Xˆ1 common perpendicular to Zˆ1 and Zˆ2 .
+
+
+
+
+      5. Xˆ2 intersects Xˆ1 .
+
+
+
+
+Here are the DH parameters for this assignment.
+
+  i       α    a     θ    d
+ 1T
+ 0        0    0     θ1   0
+ 2T
+ 1        0    l1    θ2   0
+
+
+
+                                                                4
+                                                                                X_2
+
+
+                                          {0},{1} ORG            l_2
+                                                                              theta_2
+
+                            Y_0                                               X_1
+                                               l_1                                      {2} ORG
+
+                                                     theta_1
+
+               Z_0,Z_1                                                        X_0
+                                                Z_2
+                                    Figure 4: RR Arm with DH Frames Attached
+
+
+  Now, filling in the elements of the formula, we get
+                           0         0
+                           2T   =   ·12 T
+                                     1T
+                                                                          
+                                    c1 −s1 0 0                 c2 −s2 0 l1
+                                   s1     c1    0 0      
+                                                        ·  s2     c2   0 0 
+                                                                             
+                                = 
+                                   0       0    1 0   0          0    1 0 
+                                    0       0    0 1            0   0    0 1
+                                                                         
+                                    c1 c2 − s1 s2 −c1 s2 − s1 c2 0 l1 c1
+                                   s1 c2 + c1 s2 −s1 s2 + c1 c2 0 l1 s1 
+                                = 
+                                  
+                                                                          
+                                          0             0         1    0 
+                                          0             0         0    1
+                                                          
+                                    c12 −s12 0 l1 c1
+                                   s12     c12   0 l 1 s1 
+                                                           
+                                = 
+                                   0         0   1    0 
+                                     0        0   0    1
+
+The fourth column of 02 T gives the coordinates of 02 PORG and is not the same answer as in the plain trigonometry
+case; this is because we are considering two different points. This is easily remedied by adding an extra tool frame,
+{T} (Figure 5) defined as:
+                                                                         
+                                                    0        0   1     l2
+                                                  0         1   0     0 
+                                          2
+                                          TT   = 
+                                                  −1
+                                                                          
+                                                             0   0     0 
+                                                    0        0   0     1
+
+
+
+
+                                                         5
+                                                                     X_2,Z_T
+                                                     Y_T
+                                                                             X_T
+                                         {0},{1} ORG           l_2
+                                                                         theta_2
+
+                                 Y_0                                       X_1
+                                               l_1                                 {2} ORG
+
+                                                     theta_1
+
+                       Z_0,Z_1                                           X_0
+                                                Z_2
+                             Figure 5: RR Arm with DH and Tool Frames Attached
+
+
+Thus, we get
+                                0      0    2
+                                TT   = 2T · T T
+                                                                                   
+                                           0    −s12         c12     l1 c1 + l2 c12
+                                        0      c12          s12     l1 s1 + l2 s12 
+                                     = 
+                                        −1
+                                                                                    
+                                                                                                             (2)
+                                                 0            0            0
+                                           0     0            0            1
+
+Note that the answers match between eqns. (1) and (2).
+
+
+4 When is DH useful?
+Clearly, for a simple mechanism such as the RR arm, using DH is a big overhead as compared to simple trigonome-
+try. But for complex mechanisms, DH is far easier to automate. Also, once the frames are fixed and the parameters
+identified, it is easy to find the relationship between any two frames on the mechanism. Also, the DH parameters
+are an easy way of completely specifying the mechanism. We will see more of DH in future classes.
+
+
+
+
+                                                         6
+

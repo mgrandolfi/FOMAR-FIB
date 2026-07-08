@@ -1,0 +1,79 @@
+                                          Fomar nal exam
+
+                                               5th June, 2025
+
+
+
+
+Problem 1
+For the system described in the gure, with 3 rotational degrees of freedom (θ1 , θ2 , θ3 ):
+
+
+
+
+    a) Locate the reference frames associated with each element, the Base reference frame you are using,
+provide the Denavit - Hartenberg table and nd the homogeneous transformation matrix between the {Base}
+and {3} systems, 03 T (θ1 , θ2 , θ3 ), as a succession of elementary transformations. Provide 03 T as a product of
+elementary matrix transformations.
+    b) The system connects two rotating axes, transfering torque from the primary to the secondary. We
+describe the rotation of the primary in the Base system as Rz (θ1 (t)) ≡ Rz (θ(t)) = Rz (θ0 + ω t) (θ0 and ω
+are known) .
+    The orientation of the secondary axis is constant and given in the base system by
+                                      ⃗n = (0.108220, −0.187442, 0.976296)
+    In the time interval t → t + ∆t , we have ∆θ1 = ω ∆t. The changes in the second and third degrees of
+freedom
+                                    θ2 → θ2 + ∆θ2            θ2 → θ3 + ∆θ3
+ara completely determined by the above conditions. Find a set of equations that will provide ∆θ2 and ∆θ3 as
+functions of (θ1 , θ2 , θ3 , ∆θ1 ≡ ω ∆t). As a suggestion, you can try to write such set of equations in the form
+                                                              
+                                    0           ∆θ1           ω ∆t
+                                   0  = J .  ∆θ2  = J .  ∆θ2 
+                                    0           ∆θ3           ∆θ3
+and just provide the elements of the J matrix, either explicitly, or nding a suitable procedure involving
+matrix multiplications. In that case you should provide the contents of all of the involved matrices and the
+positions where the Jacobian elements would be found.
+
+                                                        1
+Problem 2
+A bullet strikes a nearly spherical object of mass M = 7.5 kg and radius R = 0.125 m. The sphere is rigidly
+mounted on a massless rod xed at point P , such that the center of the sphere is located at a height h = 0.175
+m above P . We consider a coordinate system with origin at P , where the y -axis is vertical and the x and z
+axes are horizontal.
+  1. Assuming P is the instantaneous center of rotation, compute the velocity of a point mass mi located
+     at (xi , yi , zi ) on the sphere. Express the contribution of this point to the z -component of the angular
+     momentum vector L       ⃗ = mi ⃗ri × ⃗vi in terms of the angular velocity vector ⃗ω = (wx , wy , wz ).
+
+  2. The inertia tensor of the system (sphere plus massless support) with respect to point P is diagonal:
+                                                             
+                                                    I11 0  0
+                                               I =  0 I22 0  ,
+                                                     0  0 I33
+
+     with
+                                                2                2
+                                     I11 = I33 = M R2 + M h2 ,
+                                                           I22 = M R2 .
+                                                5                5
+     The angular momentum of the system with respect to P is given by ⃗L = I · ⃗ω . Discuss whether this
+     expression is consistent with your result from part 1.
+  3. A high-speed recording shows that the sphere, initially at rest, acquires the angular velocity:
+
+                                      ⃗ω = (1.40569, −1.18157, 3.89976) rad/s
+
+     immediately after the impact. Compute the resulting angular momentum vector L
+                                                                                 ⃗ with respect to point
+     P.
+
+  4. The impact point is located at (x, y, z) = (0.06, 0.168, −0.013) m. Ballistic analysis conrms the pro-
+     jectile was a .308 Winchester bullet with:
+         Mass: 10.2 g = 0.0102 kg
+         Bullet velocity: 750 m/s
+
+     Using the fact that angular momentum is conserved with respect to point P , determine the components
+     vx , vy , and vz of the bullet's velocity just before the impact.
+
+
+
+
+                                                       2
+

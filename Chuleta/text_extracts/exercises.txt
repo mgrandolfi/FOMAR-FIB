@@ -1,0 +1,46 @@
+Exercises: Homogeneous Transformations
+ 1. Determine the rotation matrix A                                      ◦
+                                  B R for a system {B} that is rotated 90 around the X-axis
+    of {A}.
+
+ 2. Find the homogeneous transformation matrix A   B T for a system {B} whose origin is at
+    (0, 10, −5) relative to {A}, with no rotation.
+
+ 3. A point is defined in {B} as B P = [0, 2, 0, 1]T . If {B} is translated by d = 5 along the
+    Z-axis of {A}, calculate A P .
+
+ 4. Construct the matrix A                                         ◦
+                          B T for a system that is first rotated 45 around Z and then trans-
+    lated by 12 units along the rotated X-axis.
+
+ 5. Verify if the following matrix is a valid rotation matrix by checking its determinant and
+    column orthogonality:                               
+                                                0 −1 0
+                                         R = 1 0 0 
+                                                0 0 1
+
+ 6. In a BVH file, a ”Hand” joint has an offset of (2, 0, 0) from the ”Wrist”. If the Wrist is at
+    (10, 10, 10) in the world frame {W } (with no rotations), find the Hand’s world position.
+
+ 7. Calculate the resulting matrix for the sequence: R(y, 90◦ ) followed by T (x, 5).
+
+ 8. If A                       ◦
+         B T represents a 180 rotation around Y , what are the coordinates of the basis vectors
+    i0 , j0 , k0 of {B} expressed in {A}?
+
+ 9. Given A
+          B T , find the coordinates of the origin of system {B} as seen from system {A} if:
+                                                       
+                                             1    0 0 3
+                                      A    0
+                                                 0 −1 4
+                                      BT = 
+                                                        
+                                             0    1 0 0
+                                             0    0 0 1
+
+
+
+
+                                              1
+

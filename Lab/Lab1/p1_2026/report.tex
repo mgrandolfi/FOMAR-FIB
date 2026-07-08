@@ -1,0 +1,368 @@
+%--------------------
+% Packages
+% -------------------
+\documentclass[11pt, a4paper]{article}
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{adjustbox}
+%\usepackage{gentium}
+\usepackage{tabularx} % for automatically adjusted column widths
+\usepackage{booktabs} % for improved rules in tables (optional)
+\usepackage{graphicx} % Required for including pictures
+\usepackage{hyperref} % Format links for pdf
+\usepackage{calc} % To reset the counter in the document after title page
+\usepackage{enumitem} % Includes lists
+\frenchspacing % No double spacing between sentences
+\linespread{1.2} % Set linespace
+\usepackage[a4paper,margin=1in]{geometry}  % Márgenes 1
+%\usepackage{parskip}
+\usepackage[all]{nowidow} % Tries to remove widows
+\usepackage[protrusion=true,expansion=true]{microtype} % Improves typography, load after fontpackage is selected
+\usepackage{setspace}
+\usepackage{lipsum} % Used for inserting dummy 'Lorem ipsum' text into the template
+\usepackage{float}
+\usepackage[dvipsnames]{xcolor} % colores con nombre
+\usepackage{listings}
+\usepackage{array}                 % For 'p{}' column types
+\usepackage{multirow}              % For multirow cells
+\usepackage{makecell}
+\setkeys{Gin}{width=\linewidth, keepaspectratio}
+\usepackage{caption}
+\captionsetup[figure]{justification=centering, singlelinecheck=false}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  numberstyle=\tiny,
+  stepnumber=1,
+  numbersep=5pt,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black},
+  captionpos=b,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{teal}\itshape,
+  stringstyle=\color{orange},
+  tabsize=2,
+  numbers=left
+}
+
+%-----------------------
+% Set pdf information and add title, fill in the fields
+%-----------------------
+
+\title{\textbf{FOMAR\\Lab 1}}
+\author{Mateus Grandolfi Albuquerque\\
+\\QP25-26}
+\date{}
+
+\renewcommand{\contentsname}{Index}
+
+%-----------------------
+% Begin document
+%-----------------------
+\begin{document}
+
+\begin{titlepage}
+  \pagenumbering{gobble}
+  \maketitle
+  \vfill
+\end{titlepage}
+
+\pagenumbering{arabic}
+
+\newpage
+\doublespacing
+\tableofcontents
+\singlespacing
+\newpage
+\singlespacing
+
+% ============================================================
+\section{Task A: Rotation Matrix Construction and Verification}
+% ============================================================
+
+\subsection{Deriving Initial Values from Student ID}
+
+Student ID: \textbf{0481687}. Successive pairs of digits: $(0,4)$, $(8,1)$, $(6,8)$. Reversing each pair gives the decimal values $r = \{0.40,\; 0.18,\; 0.86\}$. Applying $\min(r,\, 1-r)$:
+\[
+\{0.40,\; 0.18,\; 0.14\}
+\]
+These are assigned to $r_{11} = 0.40$, $r_{21} = 0.18$ (both in column~1) and $r_{12} = 0.14$ (column~2).
+
+\subsection{Step-by-Step Construction}
+
+\textbf{Column 1.} From the unit norm constraint $r_{11}^2 + r_{21}^2 + r_{31}^2 = 1$:
+\[
+r_{31} = -\sqrt{1 - 0.40^2 - 0.18^2} = -\sqrt{0.8076} = -0.8987
+\]
+(negative sign chosen so that all nine final elements are non-zero).
+
+\textbf{Column 2.} With $r_{12} = 0.14$ fixed, orthogonality $\mathbf{c}_1 \cdot \mathbf{c}_2 = 0$ and $\|\mathbf{c}_2\| = 1$ yield a quadratic in $r_{32}$. Selecting the solution that keeps all elements well away from zero:
+\[
+r_{22} = 0.9570, \quad r_{32} = 0.2540
+\]
+
+\textbf{Column 3.} Obtained via the cross product $\mathbf{c}_3 = \mathbf{c}_1 \times \mathbf{c}_2$, which automatically guarantees orthonormality and $\det(R) = +1$:
+\[
+r_{13} = 0.9058, \quad r_{23} = -0.2274, \quad r_{33} = 0.3576
+\]
+
+\subsection{Final Rotation Matrix}
+
+\[
+R = \begin{pmatrix}
+ 0.4000 &  0.1400 &  0.9058 \\
+ 0.1800 &  0.9570 & -0.2274 \\
+-0.8987 &  0.2540 &  0.3576
+\end{pmatrix}
+\]
+
+\subsection{Verification}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Condition} & \textbf{Value} \\
+\midrule
+$\|\mathbf{c}_1\|$ & 1.000 \\
+$\|\mathbf{c}_2\|$ & 1.000 \\
+$\|\mathbf{c}_3\|$ & 1.000 \\
+$\mathbf{c}_1 \cdot \mathbf{c}_2$ & $\approx 0$ \\
+$\mathbf{c}_1 \cdot \mathbf{c}_3$ & $\approx 0$ \\
+$\mathbf{c}_2 \cdot \mathbf{c}_3$ & $\approx 0$ \\
+\bottomrule
+\end{tabular}
+\caption{Orthonormality check for the rotation matrix columns.}
+\end{table}
+
+The determinant is $\det(R) \approx 1.000$, confirming it is a proper rotation. The small deviations ($\sim 10^{-5}$) are due to the 4-digit decimal precision of the stored elements.
+
+% ============================================================
+\section{Task B: ZYX Euler Angle Decomposition}
+% ============================================================
+
+\subsection{Symbolic Derivation}
+
+For the ZYX ordering $R = R_z(\phi_z)\, R_y(\phi_y)\, R_x(\phi_x)$, using the elementary rotation matrices:
+\[
+R_x(\phi_x) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & c_x & -s_x \\ 0 & s_x & c_x \end{pmatrix}, \quad
+R_y(\phi_y) = \begin{pmatrix} c_y & 0 & s_y \\ 0 & 1 & 0 \\ -s_y & 0 & c_y \end{pmatrix}, \quad
+R_z(\phi_z) = \begin{pmatrix} c_z & -s_z & 0 \\ s_z & c_z & 0 \\ 0 & 0 & 1 \end{pmatrix}
+\]
+where $c_\alpha = \cos\phi_\alpha$ and $s_\alpha = \sin\phi_\alpha$. Multiplying:
+\[
+R = R_z R_y R_x = \begin{pmatrix}
+c_z c_y & c_z s_y s_x - s_z c_x & c_z s_y c_x + s_z s_x \\
+s_z c_y & s_z s_y s_x + c_z c_x & s_z s_y c_x - c_z s_x \\
+-s_y    & c_y s_x                & c_y c_x
+\end{pmatrix}
+\]
+
+\subsection{Extraction Algorithm}
+
+Identifying matrix elements with the symbolic expressions:
+\begin{align}
+\phi_y &= \text{atan2}(-r_{31},\; \sqrt{r_{11}^2 + r_{21}^2}) \label{eq:zyx_y}\\
+\phi_x &= \text{atan2}(r_{32},\; r_{33}) \label{eq:zyx_x}\\
+\phi_z &= \text{atan2}(r_{21},\; r_{11}) \label{eq:zyx_z}
+\end{align}
+
+The use of \texttt{atan2} (instead of \texttt{atan}) ensures the correct quadrant is selected for each angle. In the degenerate case $\cos\phi_y = 0$ (gimbal lock), only the sum $\phi_z \pm \phi_x$ can be determined; we set $\phi_x = 0$ and compute $\phi_z = \text{atan2}(-r_{12}, r_{22})$.
+
+\subsection{Results}
+
+Running the program \texttt{euler\_zyx.py} on the rotation matrix:
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Angle} & \textbf{Degrees} & \textbf{Radians} \\
+\midrule
+$\phi_x$ & $35.386^\circ$ & 0.6176 \\
+$\phi_y$ & $63.984^\circ$ & 1.1167 \\
+$\phi_z$ & $24.228^\circ$ & 0.4229 \\
+\bottomrule
+\end{tabular}
+\caption{ZYX Euler angles extracted from the rotation matrix.}
+\end{table}
+
+Reconstructing the rotation matrix from these angles yields a maximum element-wise error of $3.6 \times 10^{-5}$.
+
+\subsection{Verification in POV-Ray}
+
+Figure~\ref{fig:verifica_zyx} shows the verification scene. The grey reference frame (target orientation from the matrix) and the colored reference frame (orientation from Euler angles) coincide perfectly, confirming the correctness of the decomposition.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{p1_verifica.png}
+\caption{ZYX verification: colored axes (from Euler angles) overlap the grey target axes.}
+\label{fig:verifica_zyx}
+\end{figure}
+
+% ============================================================
+\section{Task C: Animation}
+% ============================================================
+
+\subsection{Linear Interpolation}
+
+The animation smoothly transitions from the identity orientation ($t=0$) to the target orientation ($t=1$) by scaling all Euler angles by a factor:
+\[
+\text{Factor} = \texttt{clock}
+\]
+where \texttt{clock} varies linearly from 0 to 1 across 64 frames. The POV-Ray scene applies:
+\begin{verbatim}
+rotate Factor*f1x*x  rotate Factor*f1y*y  rotate Factor*f1z*z
+\end{verbatim}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_linear/frame101.png}
+  \caption*{Frame 1 ($t=0$)}
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_linear/frame132.png}
+  \caption*{Frame 32 ($t\approx 0.5$)}
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_linear/frame164.png}
+  \caption*{Frame 64 ($t=1$)}
+\end{minipage}
+\caption{Key frames from the linear ZYX animation.}
+\label{fig:anim_linear}
+\end{figure}
+
+\subsection{Nonlinear Interpolation ($\sin^2$)}
+
+Replacing the linear factor with:
+\[
+\text{Factor} = \sin^2(\pi \cdot \texttt{clock})
+\]
+produces a smooth cyclic motion: the object rotates from the identity to the full target orientation at $t=0.5$, then returns to the identity at $t=1$. This demonstrates the effect of nonlinear time scaling on the visual smoothness of the animation.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_sin2/frame101.png}
+  \caption*{Frame 1 ($t=0$)}
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_sin2/frame132.png}
+  \caption*{Frame 32 ($t\approx 0.5$)}
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_sin2/frame164.png}
+  \caption*{Frame 64 ($t=1$)}
+\end{minipage}
+\caption{Key frames from the $\sin^2$ ZYX animation. The middle frame reaches the full target orientation.}
+\label{fig:anim_sin2}
+\end{figure}
+
+% ============================================================
+\section{Task D: Alternative Euler Ordering (XYZ)}
+% ============================================================
+
+\subsection{Symbolic Derivation}
+
+For the XYZ ordering $R = R_x(\phi_x)\, R_y(\phi_y)\, R_z(\phi_z)$, the product is:
+\[
+R = R_x R_y R_z = \begin{pmatrix}
+c_y c_z & -c_y s_z & s_y \\
+s_x s_y c_z + c_x s_z & -s_x s_y s_z + c_x c_z & -s_x c_y \\
+-c_x s_y c_z + s_x s_z & c_x s_y s_z + s_x c_z & c_x c_y
+\end{pmatrix}
+\]
+
+\subsection{Extraction Algorithm}
+
+\begin{align}
+\phi_y &= \text{atan2}(r_{13},\; \sqrt{r_{11}^2 + r_{12}^2}) \\
+\phi_z &= \text{atan2}(-r_{12},\; r_{11}) \\
+\phi_x &= \text{atan2}(-r_{23},\; r_{33})
+\end{align}
+
+The gimbal lock case occurs when $|r_{13}| = 1$ ($\phi_y = \pm 90^\circ$).
+
+\subsection{Results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Angle} & \textbf{Degrees} & \textbf{Radians} \\
+\midrule
+$\phi_x$ & $32.453^\circ$ & 0.5664 \\
+$\phi_y$ & $64.927^\circ$ & 1.1332 \\
+$\phi_z$ & $-19.290^\circ$ & $-0.3367$ \\
+\bottomrule
+\end{tabular}
+\caption{XYZ Euler angles extracted from the same rotation matrix.}
+\end{table}
+
+The angles are different from the ZYX case because the same rotation is being decomposed using a different order of elementary rotations. Note $\phi_z$ is now negative. Reconstruction yields max error $3.3 \times 10^{-5}$.
+
+In POV-Ray, the XYZ ordering is applied as:
+\begin{verbatim}
+rotate f2z*z  rotate f2y*y  rotate f2x*x
+\end{verbatim}
+(the first \texttt{rotate} is $R_z$, applied first to the object; then $R_y$; then $R_x$).
+
+\subsection{Verification}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{p1_verifica_xyz.png}
+\caption{XYZ verification: colored axes (from XYZ Euler angles) overlap the grey target axes.}
+\label{fig:verifica_xyz}
+\end{figure}
+
+\subsection{Animation}
+
+The XYZ animation uses linear interpolation with the new angle ordering:
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_xyz/frame101.png}
+  \caption*{Frame 1 ($t=0$)}
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_xyz/frame132.png}
+  \caption*{Frame 32 ($t\approx 0.5$)}
+\end{minipage}
+\begin{minipage}{0.32\textwidth}
+  \includegraphics[width=\textwidth]{anim_xyz/frame164.png}
+  \caption*{Frame 64 ($t=1$)}
+\end{minipage}
+\caption{Key frames from the linear XYZ animation. The intermediate orientations differ from ZYX despite reaching the same final pose.}
+\label{fig:anim_xyz}
+\end{figure}
+
+Although both orderings reach the same final orientation, the intermediate frames follow different rotational paths. This is because the interpolation scales each elementary angle linearly, but the composition order changes which axes are rotated first.
+
+\newpage
+
+% ============================================================
+\appendix
+\section{Source Code}
+% ============================================================
+
+\subsection{ZYX Euler Angle Extraction (\texttt{euler\_zyx.py})}
+
+\vspace{-0.3cm}
+
+\lstinputlisting[language=Python, caption={Program for ZYX Euler angle extraction.}]{euler_zyx.py}
+
+\vspace{-0.75cm}
+
+\subsection{XYZ Euler Angle Extraction (\texttt{euler\_xyz.py})}
+
+\lstinputlisting[language=Python, caption={Program for XYZ Euler angle extraction.}]{euler_xyz.py}
+
+\end{document}

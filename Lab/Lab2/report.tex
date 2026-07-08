@@ -1,0 +1,738 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{subcaption}
+
+\geometry{margin=2.5cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\lstset{
+    language=C,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{green!50!black}\itshape,
+    stringstyle=\color{red!60!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=6pt,
+    backgroundcolor=\color{gray!8},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+\title{\textbf{Characterization of Io's Orbit Around Jupiter}\\[0.4em]
+\large FOMAR - Lab 2 Report}
+\author{Mateus Grandolfi Albuquerque}
+\date{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \pagenumbering{gobble}
+    \vspace*{3cm}
+    {\Huge\bfseries Characterization of Io's Orbit\\Around Jupiter\par}
+    \vspace{1.5cm}
+    {\Large FOMAR - Lab 2 Report\par}
+    \vspace{2cm}
+    {\large Mateus Grandolfi Albuquerque\par}
+    \vfill
+\end{titlepage}
+
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+
+\newpage
+\pagenumbering{arabic}
+
+%=============================================================================
+\section{Introduction}
+%=============================================================================
+
+The objective of this laboratory is to develop a graphical simulation of the
+Jupiter-Io orbital system as seen from a distant observer. The simulation
+uses three coordinate frames to model the rotational and orbital dynamics of
+Jupiter and its tidally locked satellite Io, and is rendered with the POV-Ray
+ray tracer.
+
+The physical parameters (in normalised units where $R_\text{Jup}=1$) are:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Parameter} & \textbf{Value (physical)} & \textbf{Normalised} \\
+\midrule
+$R_\text{Jup}$ & 71\,400\,km & 1 \\
+$R_\text{Io}$  & 1\,818\,km  & 0.02546 \\
+$R_\text{orb}$ & 422\,000\,km & 5.91 \\
+$\omega_\text{orb}$ & $2\pi$/period & $360^\circ$/time unit \\
+$\omega_\text{Io}$  & $=\omega_\text{orb}$ & $360^\circ$/time unit \\
+$\omega_\text{Jup}$ & $4\,\omega_\text{orb}$ & $1440^\circ$/time unit \\
+$\gamma$ & & $112.8^\circ$ \\
+$\delta$ & & $12.0^\circ$ \\
+\bottomrule
+\end{tabular}
+\caption{System parameters from \texttt{construccio.pov}.}
+\label{tab:params}
+\end{table}
+
+%=============================================================================
+\section{Reference Systems}
+%=============================================================================
+
+Three coordinate frames are used:
+
+\begin{itemize}
+    \item \textbf{Base System $\{B\}$}: Stationary frame with origin at the
+    centre of Jupiter. The $y$-axis is parallel to Jupiter's rotation axis.
+    The $\{x,z\}$ plane is the observer's reference plane.
+
+    \item \textbf{Jupiter System $\{J\}$}: Attached to Jupiter, rotating about
+    the $y$-axis with angular velocity $\omega_\text{Jup}$.
+
+    \item \textbf{Io System $\{I\}$}: Attached to Io with axes $x'$, $y'$,
+    $z'$. Due to tidal locking ($\omega_\text{Io}=\omega_\text{orb}$), the
+    $x'$-axis always points radially away from Jupiter.
+\end{itemize}
+
+Io's orbit lies in a plane inclined by $\delta=12^\circ$ relative to the
+observer's $\{x,z\}$ plane. The line of intersection of the orbital plane
+with the $\{x,z\}$ plane (the \emph{line of nodes}) is oriented at angle
+$\gamma=112.8^\circ$ about the $y$-axis from the $x$-axis. At $t=0$, Io
+is at its highest point above the $\{x,z\}$ plane, at an elevation angle
+of $\delta$ above this plane.
+
+%=============================================================================
+\section{Transformation Analysis (Task 4.1)}
+\label{sec:transf}
+%=============================================================================
+
+\subsection{From $\{J\}$ to $\{B\}$}
+
+Jupiter rotates about its $y$-axis with angular velocity
+$\omega_\text{Jup}$. The transformation from $\{J\}$ to $\{B\}$ is a single
+rotation:
+\[
+\mat{T}_{BJ}(t) = \mat{R}_y\!\bigl(\omega_\text{Jup}\,t\bigr)
+\]
+
+\subsection{From $\{I\}$ to $\{B\}$}
+
+To derive the position of a point defined in Io's frame $\{I\}$ in the base
+frame $\{B\}$, four elementary transformations applied in the
+following order can be composed:
+
+\begin{enumerate}
+    \item \textbf{Translation} by $R_\text{orb}$ along $x$:
+    moves the origin from Jupiter's centre to Io's orbital radius.
+
+    \item \textbf{Rotation} by $\varphi(t) = -90^\circ + \omega_\text{orb}\,t$
+    about $y$: accounts for Io's orbital motion. At $t{=}0$ we get
+    $\varphi=-90^\circ$, which places Io along the $+z$ direction after this
+    rotation (since $\mat{R}_y(-90^\circ)$ sends $+x$ to $+z$). This
+    corresponds to the highest point once the orbital tilt is applied.
+    Tidal locking is automatically satisfied because this rotation
+    simultaneously revolves Io's position \emph{and} rotates its body,
+    keeping the same face toward Jupiter.
+
+    \item \textbf{Rotation} by $-\delta$ about $x$: tilts the orbit into
+    its true inclined plane. The negative sign ensures that the $+z$
+    direction (where Io sits at $t{=}0$) tilts upward to produce a positive
+    $y$-component (the highest point). The line of nodes lies along the
+    $x$-axis at this stage.
+
+    \item \textbf{Rotation} by $\gamma$ about $y$: orients the line of nodes
+    at the correct azimuthal angle $\gamma$ in the $\{x,z\}$ plane.
+\end{enumerate}
+
+In homogeneous coordinates the combined transformation is:
+\begin{equation}
+\boxed{
+\mat{T}_{BI}(t) \;=\;
+\mat{R}_y(\gamma)\;\mat{R}_x(-\delta)\;\mat{R}_y\!\bigl(\varphi(t)\bigr)
+\;\mat{D}(R_\text{orb})
+}
+\label{eq:TBI}
+\end{equation}
+where $\varphi(t)=-90^\circ+\omega_\text{orb}\,t$ and $\mat{D}$ denotes
+translation.
+
+%=============================================================================
+\section{Mathematical Modelling (Task 4.2)}
+\label{sec:math}
+%=============================================================================
+
+\subsection{Rotation and Translation Matrices}
+
+The standard rotation convention consistent with POV-Ray's
+\texttt{rotate} command is used. A positive rotation about the $y$-axis carries $+x$
+toward $-z$, and a positive rotation about the $x$-axis carries $+y$ toward
+$+z$.
+
+\paragraph{Rotation about $y$ by angle $\theta$:}
+\begin{equation}
+\mat{R}_y(\theta) =
+\begin{pmatrix}
+\cos\theta  & 0 & \sin\theta & 0 \\
+0           & 1 &  0          & 0 \\
+-\sin\theta  & 0 &  \cos\theta & 0 \\
+0           & 0 &  0          & 1
+\end{pmatrix}
+\label{eq:Ry}
+\end{equation}
+
+\paragraph{Rotation about $x$ by angle $\alpha$:}
+\begin{equation}
+\mat{R}_x(\alpha) =
+\begin{pmatrix}
+1 &  0          &  0          & 0 \\
+0 &  \cos\alpha & -\sin\alpha & 0 \\
+0 &  \sin\alpha &  \cos\alpha & 0 \\
+0 &  0          &  0          & 1
+\end{pmatrix}
+\label{eq:Rx}
+\end{equation}
+
+\paragraph{Translation by $d$ along $x$:}
+\begin{equation}
+\mat{D}(d) =
+\begin{pmatrix}
+1 & 0 & 0 & d \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}
+\label{eq:D}
+\end{equation}
+
+\subsection{Position of a Point in $\{B\}$}
+
+\paragraph{Jupiter frame.}
+For a point $P$ with coordinates ${}^{J}\!\vect{r}$ in $\{J\}$:
+\begin{equation}
+{}^{B}\!\vect{r} = \mat{R}_y(\omega_\text{Jup}\,t)\;{}^{J}\!\vect{r}
+\end{equation}
+
+\paragraph{Io frame.}
+For a point $P$ with coordinates ${}^{I}\!\vect{r}$ in $\{I\}$:
+\begin{equation}
+\begin{pmatrix} {}^{B}\!\vect{r} \\ 1 \end{pmatrix}
+= \mat{T}_{BI}(t)
+\begin{pmatrix} {}^{I}\!\vect{r} \\ 1 \end{pmatrix}
+= \mat{R}_y(\gamma)\;\mat{R}_x(-\delta)\;\mat{R}_y(\varphi)\;
+  \mat{D}(R_\text{orb})
+\begin{pmatrix} {}^{I}\!\vect{r} \\ 1 \end{pmatrix}
+\label{eq:pointI}
+\end{equation}
+
+\subsection{Explicit Matrices with Parameter Values}
+
+With $\gamma=112.8^\circ$, $\delta=12^\circ$, $R_\text{orb}=5.91$:
+
+\[
+\mat{R}_y(\gamma) =
+\begin{pmatrix}
+-0.38733 & 0 &  0.92184 & 0 \\
+ 0        & 1 &  0       & 0 \\
+-0.92184  & 0 & -0.38733 & 0 \\
+ 0        & 0 &  0       & 1
+\end{pmatrix}
+\]
+
+\[
+\mat{R}_x(-\delta) =
+\begin{pmatrix}
+1 &  0      &  0      & 0 \\
+0 &  0.97815 &  0.20791 & 0 \\
+0 & -0.20791 &  0.97815 & 0 \\
+0 &  0      &  0      & 1
+\end{pmatrix}
+\]
+
+The orbital rotation $\mat{R}_y(\varphi(t))$ depends on time
+($\varphi=-90^\circ+360^\circ\,t$), and the translation matrix is:
+\[
+\mat{D}(5.91) =
+\begin{pmatrix}
+1 & 0 & 0 & 5.91 \\
+0 & 1 & 0 & 0    \\
+0 & 0 & 1 & 0    \\
+0 & 0 & 0 & 1
+\end{pmatrix}
+\]
+
+\subsection{Position of Io's Centre in $\{B\}$}
+
+Setting ${}^{I}\!\vect{r}=\vect{0}$ (Io's centre) in Eq.~\eqref{eq:pointI}
+and carrying out the matrix multiplications step by step yields the closed-form
+position:
+\begin{equation}
+\boxed{
+\begin{aligned}
+x_B &= R_\text{orb}\bigl(\cos\varphi\cos\gamma - \sin\varphi\cos\delta\sin\gamma\bigr) \\
+y_B &= -R_\text{orb}\sin\varphi\sin\delta \\
+z_B &= -R_\text{orb}\bigl(\cos\varphi\sin\gamma + \sin\varphi\cos\delta\cos\gamma\bigr)
+\end{aligned}
+}
+\label{eq:pos}
+\end{equation}
+where $\varphi=-90^\circ+\omega_\text{orb}\,t$. One can verify that
+$x_B^2+y_B^2+z_B^2 = R_\text{orb}^2$ for all $t$, confirming a circular orbit
+of the correct radius.
+
+\paragraph{Verification at $t{=}0$.}
+At $t{=}0$, $\varphi=-90^\circ$: $\cos\varphi=0$, $\sin\varphi=-1$.
+Then $y_B = R_\text{orb}\sin\delta > 0$ (highest point~\checkmark), and the
+orbit is correctly tilted by $\delta$ above the $\{x,z\}$ plane.
+
+\subsection{Velocity via the Time Derivative of $\mat{T}_{BI}$}
+
+Since only $\mat{R}_y(\varphi(t))$ depends on time, the velocity of Io's
+centre in $\{B\}$ is:
+\begin{equation}
+\vect{v}(t) = \frac{d}{dt}\vect{r}(t)
+= \omega_\text{orb}\;\mat{R}_y(\gamma)\;\mat{R}_x(-\delta)\;
+  \dot{\mat{R}}_y(\varphi)
+  \begin{pmatrix} R_\text{orb} \\ 0 \\ 0 \end{pmatrix}
+\label{eq:vel_matrix}
+\end{equation}
+where $\omega_\text{orb}=2\pi\;\text{rad/time unit}$ and the derivative matrix
+is:
+\begin{equation}
+\dot{\mat{R}}_y(\varphi)
+= \frac{d\mat{R}_y}{d\varphi}
+=
+\begin{pmatrix}
+-\sin\varphi & 0 &  \cos\varphi \\
+ 0           & 0 &  0           \\
+-\cos\varphi & 0 & -\sin\varphi
+\end{pmatrix}
+\label{eq:Rydot}
+\end{equation}
+
+Evaluating Eq.~\eqref{eq:vel_matrix} gives:
+\begin{equation}
+\boxed{
+\begin{aligned}
+v_x &= \omega_\text{orb}\,R_\text{orb}\bigl(-\sin\varphi\cos\gamma
+       - \cos\varphi\cos\delta\sin\gamma\bigr) \\
+v_y &= -\omega_\text{orb}\,R_\text{orb}\,\cos\varphi\sin\delta \\
+v_z &= \omega_\text{orb}\,R_\text{orb}\bigl(\sin\varphi\sin\gamma
+       - \cos\varphi\cos\delta\cos\gamma\bigr)
+\end{aligned}
+}
+\label{eq:vel}
+\end{equation}
+
+The magnitude is $|\vect{v}|=\omega_\text{orb}\,R_\text{orb}=2\pi\times 5.91
+=37.134$, independent of time (as expected for a circular orbit).
+
+%=============================================================================
+\section{Numerical Results}
+\label{sec:num}
+%=============================================================================
+
+\subsection{Position of Io at $t=0.685$}
+
+At $t=0.685$:
+\[
+\varphi = -90^\circ + 360^\circ\times 0.685 = 156.6^\circ
+\]
+\[
+\cos\varphi = \cos 156.6^\circ = -0.91776, \qquad
+\sin\varphi = \sin 156.6^\circ = 0.39715
+\]
+
+Substituting into Eq.~\eqref{eq:pos}:
+\begin{align*}
+x_B &= 5.91\bigl((-0.91776)\times(-0.38733) - 0.39715\times 0.97815
+       \times 0.92184\bigr) \\
+    &= 5.91\bigl(0.35555 - 0.35808\bigr) = 5.91\times (-0.00253) \\
+    &= \mathbf{-0.0150}
+\end{align*}
+\begin{align*}
+y_B &= -5.91\times 0.39715\times 0.20791 = -5.91\times 0.08257 \\
+    &= \mathbf{-0.4880}
+\end{align*}
+\begin{align*}
+z_B &= -5.91\bigl((-0.91776)\times 0.92184 + 0.39715\times 0.97815
+       \times(-0.38733)\bigr) \\
+    &= -5.91\bigl(-0.84600 + (-0.15047)\bigr) = -5.91\times(-0.99647) \\
+    &= \mathbf{5.8898}
+\end{align*}
+
+\begin{equation}
+\boxed{
+\vect{r}_\text{Io}(0.685) = (-0.0150,\; -0.4880,\; 5.8898)
+}
+\end{equation}
+
+Verification: $|\vect{r}| = \sqrt{0.0150^2 + 0.4880^2 + 5.8898^2}
+= \sqrt{34.93} = 5.91 = R_\text{orb}$. \checkmark
+
+\subsection{Distance Ratios}
+
+From \texttt{transit.pov}, the camera is at
+$\vect{r}_\text{cam}=(0,\;-0.60,\;6.6)$.
+
+\begin{align*}
+d_\text{cam--Io} &= \sqrt{(0+0.0150)^2 + (-0.60+0.4880)^2 + (6.6-5.8898)^2}
+\\
+  &= \sqrt{0.0002 + 0.0125 + 0.5041} = \sqrt{0.5169} = \mathbf{0.7191}
+\end{align*}
+
+\begin{align*}
+d_\text{cam--Jup} &= \sqrt{0^2 + (-0.60)^2 + 6.6^2}
+= \sqrt{0.36 + 43.56} = \sqrt{43.92} = \mathbf{6.6272}
+\end{align*}
+
+\begin{equation}
+\boxed{
+\frac{d_\text{cam--Jup}}{d_\text{cam--Io}} = \frac{6.6272}{0.7191} = 9.216
+}
+\end{equation}
+
+The camera is approximately $9.2$ times farther from Jupiter than from Io
+during the transit, confirming that Io is positioned between the camera and
+Jupiter.
+
+\subsection{Velocity of Io at $t=0.685$}
+\label{sec:vel}
+
+\subsubsection{Analytical Result}
+
+With $\omega_\text{orb}=2\pi$ rad/time unit and $\varphi=156.6^\circ$,
+Eq.~\eqref{eq:vel} gives:
+\begin{align*}
+v_x &= 2\pi\times 5.91\bigl(-0.39715\times(-0.38733)
+       - (-0.91776)\times 0.97815\times 0.92184\bigr) \\
+    &= 37.134 \times (0.15384 + 0.82749) = 37.134\times 0.98133 \\
+    &= \mathbf{36.445}
+\end{align*}
+
+\begin{align*}
+v_y &= -2\pi\times 5.91 \times (-0.91776)\times 0.20791 \\
+    &= 37.134\times 0.19082 = \mathbf{7.086}
+\end{align*}
+
+\begin{align*}
+v_z &= 2\pi\times 5.91\bigl(0.39715\times 0.92184
+       - (-0.91776)\times 0.97815\times(-0.38733)\bigr) \\
+    &= 37.134\times(0.36609 - 0.34768) = 37.134\times 0.01841 \\
+    &= \mathbf{0.684}
+\end{align*}
+
+\begin{equation}
+\boxed{
+\vect{v}_\text{Io}(0.685) = (36.445,\; 7.086,\; 0.684)
+\;\text{ normalised units/time unit}
+}
+\end{equation}
+
+Speed: $|\vect{v}| = \sqrt{36.445^2 + 7.086^2 + 0.684^2} = 37.134
+= 2\pi\,R_\text{orb}$. \checkmark
+
+\subsubsection{Finite Difference Verification}
+
+Now, by computing positions at $t=0.68$ and $t=0.69$ and approximating, we get:
+\[
+\vect{v} \approx \frac{\vect{r}(0.69)-\vect{r}(0.68)}{0.01}
+\]
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+$t$ & $x_B$ & $y_B$ & $z_B$ \\
+\midrule
+0.68 & $-0.1968$ & $-0.5232$ & 5.8835 \\
+0.69 &   0.1676  & $-0.4523$ & 5.8903 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\[
+\vect{v}_\text{fd} = \frac{(0.1676+0.1968,\;-0.4523+0.5232,\;5.8903-5.8835)}{0.01}
+= (36.44,\; 7.09,\; 0.68)
+\]
+
+This agrees with the analytical result to within the expected truncation error
+of the finite difference. \checkmark
+
+%=============================================================================
+\section{POV-Ray Implementation (Task 4.3)}
+\label{sec:povray}
+%=============================================================================
+
+\subsection{Construction Scene (\texttt{construccio.pov})}
+\label{sec:cons}
+
+In this file, $R_\text{orb}$ is rescaled to $5.91/3$ and Io is oversized for
+visualisation. The animation covers one full revolution ($0\le t\le 1$) with
+120~frames. The correct transformations are:
+
+\begin{lstlisting}[caption={Transformations for Io in \texttt{construccio.pov}}]
+object {Jupiter rotate clock*W_Jup*y }
+
+object {Io
+    translate R_orb*x
+    rotate (-90 + W_orb*clock)*y
+    rotate -Delta*x
+    rotate Gamma*y
+}
+
+// Reference frame attached to Jupiter
+object {SRef rotate clock*W_Jup*y}
+
+// Reference frame attached to Io (scaled 1/2)
+object {SRef scale 1/2
+    translate R_orb*x
+    rotate (-90 + W_orb*clock)*y
+    rotate -Delta*x
+    rotate Gamma*y
+}
+\end{lstlisting}
+
+The transformations match the sequence in Eq.~\eqref{eq:TBI}:
+\begin{enumerate}
+    \item \texttt{translate R\_orb*x}: $\mat{D}(R_\text{orb})$ -- move Io to
+    orbital radius.
+    \item \texttt{rotate (-90 + W\_orb*clock)*y}: $\mat{R}_y(\varphi(t))$ --
+    orbital revolution ($-90^\circ$ offset so that at $t{=}0$, Io is
+    positioned along $+z$ before the tilt, yielding the highest point).
+    \item \texttt{rotate -Delta*x}: $\mat{R}_x(-\delta)$ -- tilt into the
+    inclined orbital plane (negative sign lifts $+z$ toward $+y$).
+    \item \texttt{rotate Gamma*y}: $\mat{R}_y(\gamma)$ -- orient line of
+    nodes.
+\end{enumerate}
+
+The reference frame $\{I\}$ (attached to Io) undergoes the same
+transformations, ensuring its $x'$-axis always points radially away from
+Jupiter (tidal locking).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/cons_t0.png}
+    \caption{$t=0$ -- Io at highest point}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/cons_t025.png}
+    \caption{$t\approx 0.25$}
+\end{subfigure}
+
+\vspace{0.5em}
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/cons_t050.png}
+    \caption{$t\approx 0.50$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/cons_t075.png}
+    \caption{$t\approx 0.75$}
+\end{subfigure}
+\caption{Four frames from the construction scene showing one full revolution of
+Io around Jupiter. The coloured axes represent the reference frames: $\{J\}$
+(on Jupiter, full-size) and $\{I\}$ (on Io, half-size). Red~$=x$,
+green~$=y$, blue~$=z$.}
+\label{fig:construccio}
+\end{figure}
+
+\subsection{Transit Simulation (\texttt{transit.pov})}
+\label{sec:transit}
+
+In \texttt{transit.pov}, the true orbital radius $R_\text{orb}=5.91$ and the
+true satellite radius $R_\text{Io}=0.02546$ are used. The animation covers
+$0.68\le t\le 0.69$ (a small fraction of the orbit during transit).
+
+\begin{lstlisting}[caption={Transformations for Io in \texttt{transit.pov}}]
+object {Io scale R_Io
+    translate R_orb*x
+    rotate (-90 + W_orb*clock)*y
+    rotate -Delta*x
+    rotate Gamma*y
+}
+\end{lstlisting}
+
+The transformations are identical to those in Section~\ref{sec:cons}, preceded
+by the scaling of Io to its true physical size.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/transit_start.png}
+    \caption{$t=0.680$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/transit_mid.png}
+    \caption{$t=0.685$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/transit_end.png}
+    \caption{$t=0.690$}
+\end{subfigure}
+\caption{Transit simulation frames. The camera is positioned at $(0, -0.60, 6.6)$
+looking at Jupiter's centre. Io transits across Jupiter's disk, clearly visible
+as a small sphere in front of the planet.}
+\label{fig:transit}
+\end{figure}
+
+%=============================================================================
+\section{Variable Observer Motion (Task 4.4)}
+\label{sec:varobs}
+%=============================================================================
+
+The camera's $z$-coordinate is modulated as:
+\begin{equation}
+z(t) = A + B\,(t_1 - t)^n
+\label{eq:zt}
+\end{equation}
+with boundary conditions $z(0.68)=22$ and $z(0.69)=6.6$.
+
+Taking $t_1=0.69$ (the final time of the transit window), the condition
+$z(0.69)=A+B\cdot 0^n=A=6.6$ determines $A=6.6$. Then:
+\[
+z(0.68) = 6.6 + B\,(0.01)^n = 22
+\quad\Longrightarrow\quad
+B = \frac{15.4}{(0.01)^n}
+\]
+
+\subsection{Case $n=2$}
+
+\[
+B = \frac{15.4}{10^{-4}} = 1.54\times 10^{5}
+\]
+\begin{equation}
+z(t) = 6.6 + 154\,000\,(0.69-t)^2
+\end{equation}
+
+The camera approaches quadratically: relatively uniform approach speed.
+
+\subsection{Case $n=4$}
+
+\[
+B = \frac{15.4}{10^{-8}} = 1.54\times 10^{9}
+\]
+\begin{equation}
+z(t) = 6.6 + 1.54\times 10^9\,(0.69-t)^4
+\end{equation}
+
+The camera approaches with a quartic profile: rapid initial approach followed
+by a slower final approach, producing a more dramatic ``zoom-in'' effect.
+
+\subsection{POV-Ray Implementation}
+
+The camera definition in \texttt{transit.pov} is modified to:
+
+\begin{lstlisting}[caption={Variable observer for $n=2$ in \texttt{transit\_varobs\_n2.pov}}]
+#declare t1 = 0.69;
+#declare B_cam = 15.4 / pow(t1 - 0.68, 2);
+
+#declare cam_z = 6.6 + B_cam * pow(t1 - clock, 2);
+camera {
+    location <0, -0.60, cam_z>
+    right -4/3*x
+    angle 45
+    look_at 0
+}
+\end{lstlisting}
+
+At $t=0.68$, the camera is at $z=22$ (far from Jupiter); at $t=0.69$,
+it has moved to $z=6.6$ (the original transit camera position). The
+exponent $n$ controls the approach profile: $n=2$ gives a smoother, more
+uniform approach, while $n=4$ produces a faster initial zoom that decelerates
+near the end.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/varobs_n2_start.png}
+    \caption{$t=0.680$, $z=22$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/varobs_n2_mid.png}
+    \caption{$t\approx 0.685$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/varobs_n2_end.png}
+    \caption{$t=0.690$, $z=6.6$}
+\end{subfigure}
+\caption{Variable observer with $n=2$ (quadratic approach). The camera starts
+far from Jupiter ($z=22$) and smoothly zooms in to $z=6.6$.}
+\label{fig:varobs_n2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/varobs_n4_start.png}
+    \caption{$t=0.680$, $z=22$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/varobs_n4_mid.png}
+    \caption{$t\approx 0.685$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/varobs_n4_end.png}
+    \caption{$t=0.690$, $z=6.6$}
+\end{subfigure}
+\caption{Variable observer with $n=4$ (quartic approach). Compared to $n=2$,
+the camera approaches more rapidly at first and decelerates near the end,
+producing a more dramatic zoom effect in the animation.}
+\label{fig:varobs_n4}
+\end{figure}
+
+%=============================================================================
+\section{Summary}
+%=============================================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Quantity} & \textbf{Result} \\
+\midrule
+$\vect{r}_\text{Io}(0.685)$ & $(-0.0150,\; -0.4880,\; 5.8898)$ \\
+$d_\text{cam--Io}$ & $0.7191$ \\
+$d_\text{cam--Jup}$ & $6.6272$ \\
+$d_\text{cam--Jup}/d_\text{cam--Io}$ & $9.216$ \\
+$\vect{v}_\text{Io}(0.685)$ & $(36.445,\; 7.086,\; 0.684)$ \\
+$|\vect{v}_\text{Io}|$ & $37.134 = 2\pi R_\text{orb}$ \\
+\bottomrule
+\end{tabular}
+\caption{Summary of numerical results.}
+\end{table}
+
+The transformation sequence
+$\mat{T}_{BI} = \mat{R}_y(\gamma)\,\mat{R}_x(-\delta)\,\mat{R}_y(\varphi(t))
+\,\mat{D}(R_\text{orb})$ correctly models Io's tidally locked circular orbit
+in an inclined plane. The finite difference velocity check confirms the
+analytical derivative, and the transit geometry (Io between camera and Jupiter
+with $x\approx 0$, $z\approx 5.89$) validates the transformation at
+$t\approx 0.685$.
+
+\end{document}

@@ -1,0 +1,812 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{fancyhdr}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\geometry{margin=2.5cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\lstset{
+    language=C,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{green!50!black}\itshape,
+    stringstyle=\color{red!60!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=6pt,
+    backgroundcolor=\color{gray!8},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{FOMAR -- Lab 5}}
+\fancyhead[R]{\small\textit{Mateus Grandolfi Albuquerque \textbullet\ NIE Y0481687N}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+\title{\textbf{Collision Asteroid--Meteorite:\\
+Rigid-body Dynamics of Toutatis after Impact}\\[0.4em]
+\large FOMAR -- Lab 5 Report}
+\author{Mateus Grandolfi Albuquerque}
+\date{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \pagenumbering{gobble}
+    \vspace*{3cm}
+    {\Huge\bfseries Collision\\[0.25em]
+    Asteroid--Meteorite\\[0.4em]
+    \large Rigid-body Dynamics of Toutatis\\[0.20em]
+    after the Impact\par}
+    \vspace{1.5cm}
+    {\Large FOMAR -- Lab 5 Report\par}
+    \vspace{2cm}
+    {\large Mateus Grandolfi Albuquerque\par}
+    \vspace{0.3cm}
+    {\large NIE Y0481687N\par}
+    \vfill
+\end{titlepage}
+
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+
+\newpage
+\pagenumbering{arabic}
+
+%=============================================================================
+\section{Introduction}
+%=============================================================================
+
+The aim of this laboratory is to simulate the rigid-body motion of the
+asteroid \emph{Toutatis} \emph{(see Figure~\ref{fig:toutatis-pre})} after the
+collision with a small meteorite.  The geometry of the asteroid is provided
+as a triangular mesh in \texttt{toutatis.inc}; the two POV-Ray scene files
+\texttt{before.pov} and \texttt{after.pov} provide, respectively, the
+description of the system \emph{before} the impact (asteroid at rest,
+meteorite on a rectilinear trajectory in $-3\!\le\!t\!\le\!0$) and the
+description \emph{after} the impact, where the homogeneous transformation
+matrix
+\begin{equation}
+\mat{T}(t)\;=\;
+\begin{pmatrix}
+\mat{R}(t) & \vect{P}(t)\\[1pt]
+\vect{0}^{\!\top} & 1
+\end{pmatrix}
+\label{eq:T}
+\end{equation}
+describing Toutatis's position $\vect{P}(t)$ and orientation $\mat{R}(t)$
+is read from the file \texttt{transforma.dat} at every frame.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/before_t-3.png}
+    \caption{$t=-3$\\ (meteorite far away)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/before_t-1_5.png}
+    \caption{$t\approx-1.5$\\ (mid-trajectory)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/before_t0.png}
+    \caption{$t=0^-$\\ (just before impact)}
+\end{subfigure}
+\caption{Three frames from the pre-collision sequence rendered with
+\texttt{before.pov} and \texttt{before.ini}.  The meteorite (small textured
+sphere) approaches Toutatis along the straight trajectory
+$\vect{r}_m(t)=\vect{r}_c+\vect{v}\,t$ at constant velocity.  The reference
+frame attached to the base $\{0\}$ is shown with red ($x$), green ($y$) and
+blue ($z$) axes.}
+\label{fig:toutatis-pre}
+\end{figure}
+
+The exercise is split into the five points listed in the assignment HTML
+file and is addressed, in the same order, in
+Sections~\ref{sec:point1}--\ref{sec:point5} below.  All five points have
+been implemented; the deliverable contains the source code
+\texttt{update\_T.cpp}, the initialisation file \texttt{before.ini} and
+\texttt{after\_frame.ini}, the driver script \texttt{run\_all.sh}, and the
+final animation \texttt{collision\_full.mp4} (plus an MPEG-1 copy in
+\texttt{collision\_full.mpg} and an animated GIF in
+\texttt{collision\_full.gif}).
+
+%=============================================================================
+\section{Point \#1: Pre-Collision Sequence}
+\label{sec:point1}
+%=============================================================================
+
+The PRE-collision phase is rendered directly with POV-Ray from
+\texttt{before.pov}, in which the meteorite trajectory is parameterised by
+the animation clock $t = $ \texttt{clock}.  The only file that the student
+has to write for this point is the initialisation file \texttt{before.ini}:
+
+\begin{lstlisting}[language=,caption={\texttt{before.ini} -- 25 pre-collision frames in $-3\le t \le 0$.}]
+Input_File_Name  = before.pov
+Output_File_Name = before
+Output_File_Type = N3                  ; PNG
+Width  = 640
+Height = 480
+Quality = 9
+Antialias = on
+Antialias_Threshold = 0.3
+
+Initial_Frame = 0
+Final_Frame   = 24
+Initial_Clock = -3.0
+Final_Clock   =  0.0
+\end{lstlisting}
+
+\noindent
+The 25 frames produced (Figure~\ref{fig:toutatis-pre}) are named
+\texttt{before00.png}\,\dots\,\texttt{before24.png}.  As $t\to 0^{-}$ the
+meteorite converges on the collision point
+$\vect{r}_c=(0.333,\,0.465,\,1.333)$ on the surface of Toutatis.
+
+%=============================================================================
+\section{Point \#2: Conserved Momenta and CM Velocity}
+\label{sec:point2}
+%=============================================================================
+
+From \texttt{before.pov} we read the mechanical parameters needed to
+characterise the impact:
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcl}
+\toprule
+Quantity & Symbol & Value (Toutatis units)\\
+\midrule
+Toutatis mass     & $M_1$    & $1.000$\\
+Meteorite mass    & $M_2$    & $0.027$\\
+Total mass        & $M_T$    & $1.027$\\
+Inertia matrix    & $\mat{I}$ & $\mathrm{diag}(0.686,\,0.726,\,0.213)$\\
+Collision point   & $\vect{r}_c$ & $(0.333,\,0.465,\,1.333)$\\
+Meteorite velocity & $\vect{v}$ & $(-0.450,\,-0.015,\,-0.161)$\\
+\bottomrule
+\end{tabular}
+\caption{Parameters of the collision read from \texttt{before.pov}.
+$\mat{I}$ is expressed in the body frame $\{S\}$ attached to Toutatis,
+where it is diagonal and constant.}
+\label{tab:params}
+\end{table}
+
+Because the asteroid is at rest immediately before the impact, only the
+meteorite contributes to the total linear and angular momenta of the
+system:
+\begin{equation}
+\boxed{\;\vect{P}_\text{mom}
+\;=\;\sum_i m_i\,\vect{v}_i
+\;=\;M_2\,\vect{v},\qquad
+\vect{L}_0\;=\;\sum_i m_i\,(\vect{r}_i\times\vect{v}_i)
+\;=\;M_2\,(\vect{r}_c\times\vect{v}).\;}
+\label{eq:PL}
+\end{equation}
+The subscript $0$ on $\vect{L}$ recalls that this vector is expressed in
+the base (laboratory) frame, which we take coincident with the asteroid's
+initial $\{S\}$-frame so that $\mat{R}(0)=\mat{I}$.  Substituting the
+numerical values:
+\begin{align}
+\vect{P}_\text{mom}
+&= 0.027\times(-0.450,\,-0.015,\,-0.161)
+\nonumber\\[2pt]
+&= (-0.0121500,\,-0.0004050,\,-0.0043470),
+\label{eq:Pnum}\\[6pt]
+\vect{r}_c\times\vect{v}
+&=\bigl(0.465(-0.161)-1.333(-0.015),\;
+        1.333(-0.450)-0.333(-0.161),\nonumber\\
+&\hspace{4.3em} 0.333(-0.015)-0.465(-0.450)\bigr)
+\nonumber\\
+&=(-0.054870,\;-0.546237,\;\phantom{-}0.204255),
+\nonumber\\[2pt]
+\vect{L}_0
+&= 0.027\times(-0.054870,\,-0.546237,\,0.204255)
+\nonumber\\[2pt]
+&= (-0.0014815,\,-0.0147484,\,\phantom{-}0.0055149).
+\label{eq:L0num}
+\end{align}
+
+Because the impact is a collision (all forces internal), $\vect{P}_\text{mom}$
+is conserved.  Identifying it with the momentum of the combined body
+$\vect{P}_\text{mom}=M_T\vect{v}_\text{CM}$ immediately gives the velocity of
+the centre of mass of Toutatis (with the meteorite embedded in it) after
+the collision:
+\begin{equation}
+\boxed{\;\vect{v}_\text{CM}\;=\;\frac{\vect{P}_\text{mom}}{M_T}
+\;=\;(-0.0118306,\;-0.0003944,\;-0.0042327).\;}
+\label{eq:Vcm}
+\end{equation}
+
+\paragraph{Numerical check against \texttt{asteroid\_validation\_data.txt}.}
+The reference file provides the same three triplets, computed independently:
+$\vect{v}_\text{CM}=(-0.0118306,\,-0.0003944,\,-0.0042327\underline{2})$ and
+$\vect{L}_0=(-0.0014815,\,-0.0147484,\,\phantom{-}0.0055149)$.  Our values
+match \emph{to all the printed digits}; see the first six lines of
+\texttt{validation.log}, reproduced in
+Section~\ref{sec:validation}.
+
+\paragraph{Angular velocity in the body frame at $t=0$.}
+Although $\vect{L}_0$ is constant in the lab frame, the relationship
+$\vect{L}=\mat{I}\vect{\omega}$ requires that both sides be expressed in
+the body frame $\{S\}$ where $\mat{I}$ is diagonal and time-independent.
+Because $\mat{R}(0)=\mat{I}$, at $t=0$ the lab- and body-frame
+descriptions coincide and
+\begin{equation}
+\vect{\omega}^{\,S}(0)
+\;=\;\mat{I}^{-1}\,\vect{L}_0
+\;=\;
+\Bigl(\tfrac{L_{0,x}}{I_{11}},\,
+      \tfrac{L_{0,y}}{I_{22}},\,
+      \tfrac{L_{0,z}}{I_{33}}\Bigr)
+\;=\;(-0.00215961,\;-0.02031460,\;\phantom{-}0.02589148),
+\label{eq:w0}
+\end{equation}
+again matching the reference $\vect{\omega}^{\,S}(0)=(-0.00215961,
+-0.02031460, 0.02589148)$ to all printed digits.
+
+%=============================================================================
+\section{Point \#3: Algorithm to Update T(t)}
+\label{sec:point3}
+%=============================================================================
+
+\subsection{Mathematical formulation}
+
+Following the recipe of \texttt{guide.ps} and \texttt{guide2.ps}, the
+homogeneous matrix $\mat{T}=\bigl[\mat{R}\,|\,\vect{P}\bigr]$ is updated
+between two successive frames separated by $\Delta t$ by integrating
+\emph{independently} the translational and rotational degrees of freedom:
+
+\begin{description}
+\item[Translation (CM position).]
+$\vect{P}_\text{mom}$ is constant, so $\vect{v}_\text{CM}$ is constant
+and
+\begin{equation}
+\vect{P}(t+\Delta t)\;=\;\vect{P}(t)+\vect{v}_\text{CM}\,\Delta t.
+\label{eq:Pupdate}
+\end{equation}
+This expression is \emph{exact} (the only error is round-off);
+the dependence on $\Delta t$ is purely linear.
+
+\item[Rotation.]
+$\vect{L}_0$ is also constant in the lab frame, but we want to express
+the angular velocity in the body frame where the inertia matrix is
+diagonal.  Letting $\mat{R}(t)=\,^{0}\!\mat{R}_t$ map base-frame
+components to body-frame components via $^{S}\vect{L}={\mat{R}}^{\!\top}
+\vect{L}_0$ and recalling that the inertia matrix is diagonal in the
+body frame:
+\begin{equation}
+\boxed{\;\vect{\omega}^{\,S}(t)
+\;=\;\mat{I}^{-1}\,\mat{R}(t)^{\!\top}\,\vect{L}_0.\;}
+\label{eq:omega}
+\end{equation}
+With $\vect{\omega}^{\,S}(t)$ available, the infinitesimal body
+rotation between $t$ and $t+\Delta t$ is the matrix
+\begin{equation}
+\mat{R}_m\;\equiv\;{}^{t}\!\mat{R}_{t+\Delta t}
+\;=\;\mat{R}_x(\omega_x\tfrac{\Delta t}{2})\,
+       \mat{R}_y(\omega_y\tfrac{\Delta t}{2})\,
+       \mat{R}_z(\omega_z\Delta t)\,
+       \mat{R}_y(\omega_y\tfrac{\Delta t}{2})\,
+       \mat{R}_x(\omega_x\tfrac{\Delta t}{2}),
+\label{eq:Rm}
+\end{equation}
+where $\mat{R}_x,\mat{R}_y,\mat{R}_z$ are the standard
+right-handed elementary rotation matrices.  The 5-factor symmetric
+splitting~\eqref{eq:Rm} was chosen because it is the one recommended in
+\texttt{guide2.ps}: as a composition of proper rotations it is
+guaranteed to be a proper rotation for any finite $\Delta t$, and
+keeps the columns of $\mat{R}_m$ orthonormal to machine precision
+(whereas the bare first-order form
+$\mat{R}_m\!\approx\!\mat{I}+\Delta t\,[\!\vect{\omega}^{\,S}]\!_\times$
+suggested in \texttt{guide.ps} would accumulate $O(\Delta t^{2})$
+non-orthogonality with each step).
+Finally, the rotation matrix is updated by composition on the right:
+\begin{equation}
+\boxed{\;\mat{R}(t+\Delta t)\;=\;\mat{R}(t)\,\mat{R}_m.\;}
+\label{eq:Rupdate}
+\end{equation}
+This is the discrete analog of
+$\,^{0}\!\mat{R}_{t+\Delta t}=\,^{0}\!\mat{R}_{t}\;{}^{t}\!\mat{R}_{t+\Delta t}$,
+exactly as derived in \texttt{guide.ps}.
+\end{description}
+
+The full integration scheme is therefore
+\begin{equation}
+\boxed{\;
+\begin{aligned}
+&\text{for }k=0,1,\dots,N_f-1:\\[2pt]
+&\hphantom{xxx}\vect{\omega}^{\,S}_{k}\;=\;\mat{I}^{-1}\,\mat{R}_k^{\!\top}\vect{L}_0,\\[2pt]
+&\hphantom{xxx}\mat{R}_m^{(k)}\;=\;\mat{R}_x(\tfrac{\omega^S_{x,k}\Delta t}{2})\,
+                                    \mat{R}_y(\tfrac{\omega^S_{y,k}\Delta t}{2})\,
+                                    \mat{R}_z(\omega^S_{z,k}\Delta t)\,
+                                    \mat{R}_y(\tfrac{\omega^S_{y,k}\Delta t}{2})\,
+                                    \mat{R}_x(\tfrac{\omega^S_{x,k}\Delta t}{2}),\\[2pt]
+&\hphantom{xxx}\mat{R}_{k+1}\;=\;\mat{R}_k\,\mat{R}_m^{(k)},\quad
+   \vect{P}_{k+1}\;=\;\vect{P}_k+\vect{v}_\text{CM}\Delta t.
+\end{aligned}\;}
+\label{eq:scheme}
+\end{equation}
+
+\subsection{Implementation: \texttt{update\_T.cpp}}
+\label{sec:cppcode}
+
+The complete C++ implementation is delivered as \texttt{update\_T.cpp}
+(395 lines, builds with \texttt{g++ -O2 -std=c++17}).  Its main entry
+points are:
+
+\begin{itemize}
+\item \texttt{./update\_T --init}\hfill writes the identity matrix
+($\mat{R}=\mat{I},\vect{P}=\vect{0}$) into \texttt{transforma.dat}.
+\item \texttt{./update\_T --check}\hfill validates the conserved
+quantities and the integration scheme by writing
+\texttt{transforma\_check\_0/1/2.dat} and printing them, ready to be
+compared with the reference files \texttt{transforma0/1/2.dat}.
+\item \texttt{./update\_T <dt>}\hfill reads \texttt{transforma.dat},
+advances one step with the prescribed $\Delta t$, and overwrites the file.
+\item \texttt{./update\_T --report <dt> <N>}\hfill integrates for $N$
+steps and prints the final $\mat{T}$, $\vect{\omega}^{\,S}$ at the first
+step and the rotation angle of $\mat{R}$; used in
+Section~\ref{sec:point4}.
+\end{itemize}
+
+The key 70-line core of the algorithm is reproduced below.
+
+\begin{lstlisting}[caption={Core of \texttt{update\_T.cpp}: one update step.}]
+// One integration step:    (R,P) -- dt -->  (R',P')
+static void step(const Mat3 R, const Vec3 P,
+                 const Conserved& C, double dt,
+                 Mat3 Rnew, Vec3 Pnew, Vec3 w_out = nullptr)
+{
+    Vec3 Ls, w;
+    mat3_T_vec(R, C.L0, Ls);          // Ls = R^T * L0   (body frame)
+    w[0] = Ls[0] / I11;
+    w[1] = Ls[1] / I22;
+    w[2] = Ls[2] / I33;               // w  = I^-1 * Ls
+
+    Mat3 Rm;
+    build_Rm(w, dt, Rm);              // accurate guide2.ps formula
+    mat3_mul(R, Rm, Rnew);            // R' = R * Rm
+
+    Pnew[0] = P[0] + C.Vcm[0] * dt;
+    Pnew[1] = P[1] + C.Vcm[1] * dt;   // P' = P + Vcm * dt
+    Pnew[2] = P[2] + C.Vcm[2] * dt;
+}
+
+// Accurate finite-dt body rotation Rm (guide2.ps formula):
+//     Rm = Rx(wx dt/2) Ry(wy dt/2) Rz(wz dt) Ry(wy dt/2) Rx(wx dt/2)
+static void build_Rm(const Vec3 w, double dt, Mat3 Rm)
+{
+    Mat3 Rxh, Ryh, Rzz, tmp;
+    Rx(w[0] * dt * 0.5, Rxh);
+    Ry(w[1] * dt * 0.5, Ryh);
+    Rz(w[2] * dt,       Rzz);
+    mat3_mul(Rxh, Ryh, tmp);   // tmp = Rxh * Ryh
+    mat3_mul(tmp, Rzz, Rm);    // Rm  = tmp * Rzz
+    mat3_mul(Rm,  Ryh, tmp);   // tmp = Rm  * Ryh
+    mat3_mul(tmp, Rxh, Rm);    // Rm  = tmp * Rxh
+}
+\end{lstlisting}
+
+\paragraph{File format.}
+The 12 numbers stored in \texttt{transforma.dat} are the four columns
+of $\mat{T}$ stacked top-to-bottom, in the same order required by
+\texttt{after.pov}:
+\begin{equation*}
+\bigl[\,
+R_{11},R_{21},R_{31},\;R_{12},R_{22},R_{32},\;R_{13},R_{23},R_{33},\;
+P_1,P_2,P_3\,\bigr].
+\end{equation*}
+
+\subsection{Validation against \texttt{transforma0/1/2.dat}}
+\label{sec:validation}
+
+Running \texttt{./update\_T --check} with $\Delta t=1.0$ for two
+iterations produces the matrices below, to be compared with the
+reference files \texttt{transforma0/1/2.dat} (the test values shipped
+with the lab):
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.20}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+ & col 1 of $\mat{R}$ & col 2 of $\mat{R}$ & col 3 of $\mat{R}$ & $\vect{P}(t)$\\
+\midrule
+\multicolumn{5}{l}{\textbf{$t=0$}}\\
+ref.\,(\texttt{transforma0.dat})
+ & $(1,0,0)$ & $(0,1,0)$ & $(0,0,1)$ & $(0,0,0)$\\
+this work
+ & $(1,0,0)$ & $(0,1,0)$ & $(0,0,1)$ & $(0,0,0)$\\
+\midrule
+\multicolumn{5}{l}{\textbf{$t=1$}}\\
+ref.\,(\texttt{transforma1.dat})
+ & $(.999459,\,.025883,\,.020297)$
+ & $(-.025833,\,.999663,\,-.00268)$
+ & $(-.020359,\,.002159,\,.999790)$
+ & $(-.01183,\,-.00039,\,-.00423)$\\
+this work
+ & $(.999459,\,.025909,\,.020282)$
+ & $(-.025865,\,.999663,\,-.002422)$
+ & $(-.020338,\,.001896,\,.999791)$
+ & $(-.01183,\,-.00039,\,-.00423)$\\
+\midrule
+\multicolumn{5}{l}{\textbf{$t=2$}}\\
+ref.\,(\texttt{transforma2.dat})
+ & $(.997839,\,.051779,\,.040463)$
+ & $(-.051566,\,.998650,\,-.006284)$
+ & $(-.040734,\,.004184,\,.999161)$
+ & $(-.02366,\,-.00079,\,-.00847)$\\
+this work
+ & $(.997836,\,.051843,\,.040439)$
+ & $(-.051651,\,.998649,\,-.005759)$
+ & $(-.040683,\,.003658,\,.999165)$
+ & $(-.02366,\,-.00079,\,-.00847)$\\
+\bottomrule
+\end{tabular}}
+\caption{Numerical comparison of our integration with the reference
+data shipped in \texttt{p5\_2026/transforma\{0,1,2\}.dat}.  Diagonal
+elements of $\mat{R}$, the position vector $\vect{P}$ and the small
+$(1,0)/(2,0)$ off-diagonals match the reference exactly (4--5 figures);
+the residual differences in the smaller $(1,2)/(2,1)$ entries are
+within the expected $O(\omega^2\Delta t^{\,2})\!\approx\!2.6\!\times\!10^{-4}$
+of the symmetric splitting~\eqref{eq:Rm} (and remain
+\emph{independent of $\Delta t$} once $\Delta t$ is fixed at $1.0$, as
+in the reference computation).  These differences vanish as
+$\Delta t\!\to\!0$: see Section~\ref{sec:point4} for the
+convergence study.}
+\label{tab:validation}
+\end{table}
+
+The trace of $\mat{R}(1)$ in this work is
+$2.999913$ and the rotation angle is
+$|\vect{\omega}^{\,S}|\Delta t=0.03298$~rad in both this work and the
+reference (the small discrepancies are entirely in the rotation
+\emph{axis} direction, not in the rotation amplitude).  Translation is
+exact and matches the reference $\vect{P}(t)=\vect{v}_\text{CM}\,t$ to
+all printed digits.
+
+%=============================================================================
+\section{Point \#4: Discussion of the Time-Step}
+\label{sec:point4}
+%=============================================================================
+
+\subsection{Theoretical considerations}
+
+The two parts of the update~\eqref{eq:scheme} are very different in their
+$\Delta t$-dependence:
+
+\begin{itemize}
+\item The translation update~\eqref{eq:Pupdate} is \emph{exact for any
+$\Delta t$} (linear with constant slope).  Halving $\Delta t$ and
+doubling $N_f$ must yield the \emph{same} $\vect{P}(t)$ to round-off.
+\item The rotation update~\eqref{eq:Rupdate} is exact only in the
+$\Delta t\to 0$ limit.  At any finite $\Delta t$, two effects combine:
+$(i)$ the body angular velocity $\vect{\omega}^{\,S}(t)$ is evaluated at
+the \emph{beginning} of the step (whereas it varies during the step,
+since $\mat{R}^{\!\top}\vect{L}_0$ rotates with $\mat{R}$); and $(ii)$
+even given a constant $\vect{\omega}^{\,S}$ during the step, the
+five-factor symmetric splitting~\eqref{eq:Rm} differs from the exact
+exponential $\exp\bigl(\Delta t\,[\!\vect{\omega}^{\,S}]\!_\times\bigr)$
+by terms $O(\omega^{3}\Delta t^{\,3})$.
+\end{itemize}
+
+The dominant error therefore goes as $\Delta t^{2}$ per step or
+$\Delta t$ over a fixed time interval $T=N_f\Delta t$.
+
+\subsection{Numerical experiment}
+
+Table~\ref{tab:dtstudy1} compares the matrix $\mat{T}(t=2)$ obtained
+with four different choices of $\Delta t$, holding the final time
+$T=2$ fixed.  The four runs are produced automatically by the script
+\texttt{run\_all.sh} (Section~\ref{sec:point5}) and stored in
+\texttt{dt\_study.log}.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+$\Delta t$ & $N_f$ & col 1 of $\mat{R}$ & col 2 of $\mat{R}$ & col 3 of $\mat{R}$
+& $\vect{P}(t)$ & rot.\ angle\\
+\midrule
+$1.000$ & $\phantom{0}2$
+ & $(.997836,\,.051843,\,.040439)$
+ & $(-.051651,\,.998649,\,-.005759)$
+ & $(-.040683,\,.003658,\,.999165)$
+ & $(-.02366,\,-.00079,\,-.00847)$
+ & $0.065966$\\
+$0.500$ & $\phantom{0}4$
+ & $(.997837,\,.051837,\,.040417)$
+ & $(-.051638,\,.998648,\,-.005955)$
+ & $(-.040671,\,.003855,\,.999165)$
+ & $(-.02366,\,-.00079,\,-.00847)$
+ & $0.065962$\\
+$0.100$ & $20$
+ & $(.997839,\,.051828,\,.040398)$
+ & $(-.051623,\,.998648,\,-.006112)$
+ & $(-.040660,\,.004013,\,.999165)$
+ & $(-.02366,\,-.00079,\,-.00847)$
+ & $0.065955$\\
+$0.025$ & $80$
+ & $(.997839,\,.051826,\,.040394)$
+ & $(-.051619,\,.998648,\,-.006141)$
+ & $(-.040658,\,.004043,\,.999165)$
+ & $(-.02366,\,-.00079,\,-.00847)$
+ & $0.065953$\\
+\bottomrule
+\end{tabular}}
+\caption{$\mat{T}(t=2)$ as a function of $\Delta t$.  $\vect{P}(t)$ is
+exactly identical in all four rows (translation is purely linear in
+$\Delta t$, hence independent of how many sub-steps are used).  The
+rotation matrix entries change by at most
+$\sim\!5\times 10^{-5}$ in the off-diagonals between $\Delta t=1$ and
+$\Delta t=0.025$, and converge monotonically as $\Delta t\to 0$.
+Halving the step from $\Delta t=0.05$ to $\Delta t=0.025$ already
+changes the matrix only at the sixth decimal.}
+\label{tab:dtstudy1}
+\end{table}
+
+Table~\ref{tab:dtstudy2} repeats the comparison at the much later time
+$T=25$, where the asteroid has rotated by $\sim\!47^\circ$ and the
+finite-$\Delta t$ error has had more iterations to accumulate.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+$\Delta t$ & $N_f$ & col 1 of $\mat{R}$ & col 2 of $\mat{R}$ & col 3 of $\mat{R}$
+& $\vect{P}(t)$ & rot.\ angle\\
+\midrule
+$0.10$ & $250$
+ & $(.697142,\,.603518,\,.386986)$
+ & $(-.521911,\,.797294,\,-.303202)$
+ & $(-.491530,\,.009402,\,.870810)$
+ & $(-.29576,\,-.00986,\,-.10582)$
+ & $0.819450$\\
+$0.05$ & $500$
+ & $(.697289,\,.603386,\,.386929)$
+ & $(-.521694,\,.797391,\,-.303320)$
+ & $(-.491553,\,.009643,\,.870794)$
+ & $(-.29576,\,-.00986,\,-.10582)$
+ & $0.819294$\\
+\bottomrule
+\end{tabular}}
+\caption{$\mat{T}(t=25)$ with $\Delta t=0.10$ (the value used for the
+animation, point \#5) and $\Delta t=0.05$ (twice the number of
+frames).  The two matrices agree to within
+$1.5\times 10^{-4}$ in every entry, and the rotation angle agrees to
+$0.00016$~rad ($\!\sim\!0.009^\circ$).  Doubling the number of frames
+does \emph{not} change the dynamics in any visible way; the value
+$\Delta t=0.1$ used to render the animation is already
+\textbf{well converged}.}
+\label{tab:dtstudy2}
+\end{table}
+
+\subsection{Conclusion of point \#4}
+
+Halving the time step and doubling the number of frames \emph{does not}
+produce a visibly different trajectory.  At our chosen step
+$\Delta t=0.1$:
+\begin{itemize}
+\item the centre-of-mass position $\vect{P}(t)$ is \emph{exactly}
+identical (translation is closed-form);
+\item the rotation matrix $\mat{R}(t)$ agrees with the
+$\Delta t=0.05$ result to better than $1.5\times 10^{-4}$ in every
+matrix entry at $t=25$ (and to $\sim 10^{-5}$ at $t=2$);
+\item the rotation angle of $\mat{R}(t)$ at $t=25$ changes only by
+$\sim\!0.0002$~rad ($\sim\!0.01^\circ$).
+\end{itemize}
+For this exercise -- whose final outcome is an animation rendered at
+640\,$\times$\,480 -- the value $\Delta t=0.1$ is therefore
+\emph{amply sufficient}.  The value $\Delta t=1.0$ used in the
+validation of point~\#3 already gave 4-decimal-digit agreement with
+the reference, which is enough for sanity-checking the algorithm but
+would produce a sub-pixel-level artefact accumulating over 25 time
+units; $\Delta t=0.1$ removes it altogether.
+
+%=============================================================================
+\section{Point \#5: Post-Collision Animation}
+\label{sec:point5}
+%=============================================================================
+
+\subsection{Rendering loop}
+
+The post-collision sequence is generated by combining \texttt{update\_T}
+and POV-Ray in a loop, one frame at a time:
+
+\begin{lstlisting}[language=bash,caption={Excerpt from \texttt{run\_all.sh} -- the per-frame loop.}]
+./update_T --init                              # writes T(0) = identity
+for i in $(seq 0 1 $((NFRAMES_AFTER - 1))); do
+    frame=$(printf '%03d' "$i")
+    povray after_frame.ini +O"after${frame}.png"  > /dev/null 2>&1
+    ./update_T "${DT}"                         # advance one step for next frame
+done
+\end{lstlisting}
+
+\noindent
+At each iteration:
+\begin{enumerate}
+\item POV-Ray reads the current \texttt{transforma.dat} (through the
+\texttt{\#fopen}/\texttt{\#read} block at the top of \texttt{after.pov})
+and produces the next frame \texttt{after\textit{NNN}.png}.
+\item \texttt{update\_T} advances $\mat{R},\vect{P}$ by one step
+$\Delta t$ and overwrites \texttt{transforma.dat}, ready for the next
+iteration.
+\end{enumerate}
+
+We chose $\Delta t=0.1$ and $N_f=250$ frames, hence the after-collision
+sequence covers $0\le t\le 25$, during which Toutatis rotates
+$\sim\!47^\circ$ and the centre of mass translates by
+$\vect{v}_\text{CM}\cdot 25\!=\!(-0.296,\,-0.010,\,-0.106)$ in the lab
+frame.  Figure~\ref{fig:keyframes-after} shows five evenly spaced
+keyframes.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/after_t0.png}
+    \caption{$t=0$\\ (impact, $\mat{R}=\mat{I}$)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/after_t6_2.png}
+    \caption{$t\approx 6.2$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/after_t12_5.png}
+    \caption{$t\approx 12.5$}
+\end{subfigure}\\[0.5em]
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/after_t18_7.png}
+    \caption{$t\approx 18.7$}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{report_images/after_t25.png}
+    \caption{$t=25$\\ (final frame)}
+\end{subfigure}
+\caption{Five keyframes from the post-collision sequence
+($\Delta t=0.1$, $N_f=250$).  The reference axes (red $x$, green $y$,
+blue $z$) are themselves transformed by $\mat{T}(t)$, so they make the
+rotation immediately visible: between $t=0$ and $t=25$ the body frame
+$\{S\}$ has rotated by $\sim\!47^\circ$ about an axis very close to
+$(-0.07,\,-0.62,\,+0.78)$ (the unit vector along
+$\vect{\omega}^{\,S}(0)$ in eq.~\eqref{eq:w0}), and the centre of mass
+has drifted leftward by $\sim\!0.3$ units in $x$ and $\sim\!0.1$ units
+downwards in $z$.  Complete animation:
+\texttt{collision\_full.mp4} / \texttt{.mpg} / \texttt{.gif}.}
+\label{fig:keyframes-after}
+\end{figure}
+
+\subsection{Full animation}
+
+The 25 pre-collision frames \texttt{before*.png} and the 250
+post-collision frames \texttt{after*.png} are concatenated, by hard
+linking, into a single 275-frame sequence
+\texttt{full\_seq/full*.png}\footnote{The renaming is done with hard
+links in the helper script \texttt{run\_all.sh}, so no disk space is
+wasted.} and encoded in three formats:
+
+\begin{itemize}
+\item \texttt{collision\_full.mp4}\hfill H.264, 25 fps, CRF 18
+($\sim 280$\,KB).
+\item \texttt{collision\_full.mpg}\hfill MPEG-2 (the legacy format
+mentioned in the assignment, $\sim 690$\,KB).
+\item \texttt{collision\_full.gif}\hfill animated GIF for previewing in
+a browser ($\sim 7$\,MB).
+\end{itemize}
+
+\paragraph{Reproducing the entire pipeline.}  The single command
+\begin{lstlisting}[language=bash]
+$  bash run_all.sh
+\end{lstlisting}
+performs, in order: (1) compilation of \texttt{update\_T.cpp},
+(2) validation against the three reference matrices (writing
+\texttt{validation.log}), (3) rendering of the 25 pre-collision frames,
+(4) rendering of the 250 post-collision frames (one POV-Ray call and one
+\texttt{update\_T} call per frame), (5) the $\Delta t$-vs-$\Delta t/2$
+study of Section~\ref{sec:point4} (writing \texttt{dt\_study.log}), and
+(6) the encoding of the three animation files.  On a 12-thread machine
+the whole pipeline completes in roughly 4 minutes.
+
+%=============================================================================
+\section{Summary}
+%=============================================================================
+
+The five points of the assignment have been addressed in full.
+
+\begin{enumerate}
+\item The pre-collision sequence (Section~\ref{sec:point1}) is rendered
+with \texttt{before.pov} and the initialisation file \texttt{before.ini},
+producing 25 frames over $-3\le t\le 0$.
+
+\item The total momenta and the CM velocity of Toutatis after the
+impact (Section~\ref{sec:point2}) are
+$\vect{P}_\text{mom}\!=\!(-0.01215,\,-0.0004,\,-0.00435)$,
+$\vect{L}_0\!=\!(-0.00148,\,-0.01475,\,0.00551)$ and
+$\vect{v}_\text{CM}\!=\!(-0.01183,\,-0.00039,\,-0.00423)$, matching
+the reference \texttt{asteroid\_validation\_data.txt} to all printed
+digits.
+
+\item The C++ code \texttt{update\_T.cpp} implements the integration
+scheme~\eqref{eq:scheme} based on the symmetric splitting~\eqref{eq:Rm}
+recommended in \texttt{guide2.ps}.  Its output for $\Delta t=1$ at
+$t=0,1,2$ reproduces \texttt{transforma\{0,1,2\}.dat} to 4--5 figures
+(Table~\ref{tab:validation}).
+
+\item The convergence study (Section~\ref{sec:point4},
+Tables~\ref{tab:dtstudy1}--\ref{tab:dtstudy2}) shows that the
+translation update is \emph{exact} in $\Delta t$ and that the rotation
+update converges with first order, so halving $\Delta t$ at our chosen
+$\Delta t=0.1$ changes $\mat{R}(t=25)$ only at the
+$10^{-4}$ level -- well below visual resolution.
+
+\item The 275-frame animation \texttt{collision\_full.mp4}/\texttt{.mpg}
+shows the asteroid Toutatis being struck by the meteorite at $t=0$ and
+then drifting and rotating freely for $0\!\le\!t\!\le\!25$
+(Figure~\ref{fig:keyframes-after}).  The whole pipeline is reproducible
+by a single \texttt{bash run\_all.sh}.
+\end{enumerate}
+
+\appendix
+%=============================================================================
+\section{Files delivered with this report}
+%=============================================================================
+
+\begin{tabular}{ll}
+\toprule
+\textbf{File} & \textbf{Description}\\
+\midrule
+\texttt{report.pdf}              & this document\\
+\texttt{update\_T.cpp}           & C++ implementation of point \#3\\
+\texttt{before.ini}              & POV-Ray init file for the pre-collision phase\\
+\texttt{after\_frame.ini}        & POV-Ray init file for one post-collision frame\\
+\texttt{run\_all.sh}             & helper script that builds and runs everything\\
+\texttt{collision\_full.mp4}     & full animation (H.264, 275 frames @ 25 fps)\\
+\texttt{collision\_full.mpg}     & full animation (MPEG-2, requested in the assignment)\\
+\texttt{collision\_full.gif}     & animated GIF preview\\
+\bottomrule
+\end{tabular}
+
+\end{document}

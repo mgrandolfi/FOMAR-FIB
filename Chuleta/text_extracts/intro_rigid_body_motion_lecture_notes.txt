@@ -1,0 +1,721 @@
+      Lecture Notes on the Motion of a Solid Rigid Body
+         Kinematics, Center of Mass, Inertia Matrix, and Rolling Motion
+
+
+
+
+Contents
+1 Purpose and level of these notes                                                         2
+
+2 Instantaneous description of the motion                                                  2
+
+3 Velocity relation between two points                                                     3
+
+4 Center of mass                                                                           3
+  4.1 Definition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   3
+  4.2 Velocity of the center of mass . . . . . . . . . . . . . . . . . . . . . . . . .     3
+  4.3 Linear momentum . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        4
+
+5 Decomposition relative to the center of mass                                             4
+
+6 Kinetic-energy theorem for a rigid body                                                  4
+
+7 Velocity and acceleration of a fixed point of the body                                   5
+  7.1 Acceleration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   5
+
+8 Inertia matrix and rotational kinetic energy                                             6
+
+9 Meaning of mass and inertia matrix                                                       7
+
+10 Examples of inertia matrices                                                            7
+   10.1 Thin bar of length L and mass M . . . . . . . . . . . . . . . . . . . . . .        7
+   10.2 Thin two-dimensional disk of radius R and mass M . . . . . . . . . . . .           8
+   10.3 Thin ring of radius R and mass M . . . . . . . . . . . . . . . . . . . . . .       8
+
+11 Dependence of the inertia matrix on orientation                                         9
+
+12 Exact point-mass model with six masses                                                  9
+   12.1 Solving for the lengths . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+   12.2 Example: thin ring using four masses . . . . . . . . . . . . . . . . . . . . . 11
+
+13 Exercise 1: rotational kinetic energy of the six-mass model                             11
+
+
+                                             1
+14 Exercise 2: ring rolling down an inclined plane                                         13
+   14.1 Kinetic energy . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   13
+   14.2 Potential energy . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   13
+   14.3 Lagrangian and equation of motion . . . . . . . . . . . . . . . . . . . . . .      14
+
+15 Summary of core formulas                                                                14
+
+
+
+1     Purpose and level of these notes
+These notes are written to be self-contained. The goal is to build, step by step, the
+description of a solid rigid body from simple kinematics to the kinetic energy formula
+                                  1       1
+                                      2
+                               K = M VCM + ω T ICM ω.                                      (1)
+                                  2       2
+Here:
+    • M is the total mass of the body,
+    • VCM is the velocity of the center of mass,
+    • ω is the angular velocity of the whole body,
+    • ICM is the inertia matrix about the center of mass.
+A rigid body is an idealized solid for which distances between material points remain
+constant. If two material points have positions ri and rj , then
+
+                                   |ri − rj | = constant.                                  (2)
+
+
+2     Instantaneous description of the motion
+At a fixed instant, the motion of a rigid body is completely described by:
+    1. the velocity v0 of any chosen reference point O of the body, and
+    2. the angular velocity ω of the body.
+The angular velocity is a global property of the rigid body: all points of the body share
+the same ω at that instant.
+   Let r0 be the position of the chosen reference point and r the position of another
+point of the body. Then the velocity of that point is
+
+                                  v = v0 + ω × (r − r0 ).                                  (3)
+
+    This formula says that the velocity of a material point is the sum of:
+    • the translational velocity of the reference point, and
+    • the velocity due to rotation about that reference point.
+
+                                             2
+3     Velocity relation between two points
+Let two points of the rigid body have positions r1 and r2 , and velocities v1 and v2 .
+Applying equation (3) to both points gives
+
+                                 v1 = v0 + ω × (r1 − r0 ),                           (4)
+                                 v2 = v0 + ω × (r2 − r0 ).                           (5)
+
+Subtracting the two equations,
+
+                                 v2 − v1 = ω × (r2 − r1 ).                           (6)
+
+    This is a general theoretical relation for rigid-body motion. It can be used to find
+information about ω if the positions and velocities of two points are known.
+
+
+4     Center of mass
+4.1    Definition
+Consider a rigid body made of point masses mi at positions ri . The total mass is
+                                              X
+                                       M=              mi .                          (7)
+                                                  i
+
+The center of mass is defined by
+
+                                             1 X
+                                     rCM =       mi ri .                             (8)
+                                             M i
+
+    For a continuous body with mass density ρ(r),
+                                                              1
+                                 Z                                Z
+                          M=         dm,      rCM =                   r dm.          (9)
+                                                              M
+
+4.2    Velocity of the center of mass
+Taking the time derivative of equation (8),
+                                                      1 X
+                              vCM = ṙCM =                mi ṙi .                  (10)
+                                                      M i
+
+Since ṙi = vi ,
+                                             1 X
+                                     vCM =       mi vi .                            (11)
+                                             M i
+
+
+
+
+                                              3
+4.3     Linear momentum
+The total linear momentum of the body is
+                                                    X
+                                          P =            mi vi .                    (12)
+                                                    i
+Therefore,
+                                           P = M vCM .                              (13)
+   Thus, for translational motion, the whole rigid body behaves as if its total mass were
+concentrated at its center of mass.
+
+
+5     Decomposition relative to the center of mass
+For every material point, write its position as
+                                          ri = rCM + ri0 .                          (14)
+Here ri0 is the position of particle i relative to the center of mass.
+   Taking the time derivative,
+                                       vi = vCM + vi0 .                             (15)
+    The center-of-mass definition implies
+                                                mi ri0 = 0.
+                                           X
+                                                                                    (16)
+                                            i
+Taking a time derivative,
+                                                mi vi0 = 0.
+                                           X
+                                                                                    (17)
+                                            i
+    These two identities are essential in the kinetic-energy derivation.
+
+
+6     Kinetic-energy theorem for a rigid body
+The total kinetic energy is
+                                                X1
+                                         K=             mi vi · vi .                (18)
+                                                i
+                                                    2
+Using
+                                          vi = vCM + vi0 ,                          (19)
+we obtain
+                      X1
+                              mi vCM + vi0 · vCM + vi0
+                                                                  
+               K=                                                                   (20)
+                      i
+                          2
+                      X1                                              
+                  =               2
+                              mi VCM + 2vCM · vi0 + vi0 · vi0                       (21)
+                      i
+                          2
+                                     !                                 !
+                    1 X                           X1
+                                         mi vi0 +     mi vi0 · vi0 .
+                                       X
+                            2
+                  =     mi VCM + vCM ·                                              (22)
+                    2 i                i          i
+                                                    2
+
+
+                                                    4
+        P
+Using    i mi = M and equation (17), the middle term vanishes. Therefore
+
+                                   1        X1
+                                       2
+                                K = M VCM +     mi vi0 · vi0 .                          (23)
+                                   2        i
+                                              2
+
+   The first term is the kinetic energy of translation of the center of mass. The second
+term is called the kinetic energy of rotation around the center of mass:
+
+                                               X1
+                                   Krot,CM =              mi vi0 · vi0 .                (24)
+                                                 i
+                                                      2
+
+
+7      Velocity and acceleration of a fixed point of the body
+For a rigid body, the relative position ri0 of a material point with respect to the center of
+mass has fixed components in a coordinate system attached to the body. In the inertial
+laboratory frame, however, ri0 changes direction as the body rotates.
+   The velocity relative to the center of mass is
+
+                                          vi0 = ω × ri0 .                               (25)
+
+Therefore,
+                                      vi = vCM + ω × ri0 .                              (26)
+
+7.1     Acceleration
+Differentiate the velocity:
+                                                     d
+                                                        ω × ri0 .
+                                                               
+                                   ai = aCM +                                           (27)
+                                                     dt
+Using the product rule,
+                                d
+                                   ω × ri0 = ω̇ × ri0 + ω × ṙi0 .
+                                          
+                                                                                        (28)
+                                dt
+But
+                                       ṙi0 = vi0 = ω × ri0 .                           (29)
+Thus
+                              ai = aCM + ω̇ × ri0 + ω × ω × ri0 .
+                                                                           
+                                                                                        (30)
+
+   The term ω̇ × ri0 is the tangential rotational acceleration. The term ω × (ω × ri0 ) is
+the centripetal acceleration.
+
+
+
+
+                                                 5
+8    Inertia matrix and rotational kinetic energy
+Starting from
+                                                 X1
+                                 Krot,CM =                       mi vi0 · vi0 ,             (31)
+                                                     i
+                                                             2
+and using
+                                           vi0 = ω × ri0 ,                                  (32)
+we get
+                                                X1                            2
+                                Krot,CM =                    mi ω × ri0 .                   (33)
+                                                 i
+                                                         2
+    Using the identity
+                                 |ω × r|2 = ω 2 r2 − (ω · r)2 ,                             (34)
+we have
+                                       1X    h                  2 i
+                         Krot,CM =         mi ω 2 ri02 − ω · ri0 .                          (35)
+                                       2 i
+    Write components using indices a, b = 1, 2, 3:
+
+                         ω = (ω1 , ω2 , ω3 ),                ri0 = (x0i1 , x0i2 , x0i3 ).   (36)
+
+The rotational kinetic energy can be written as
+
+                                                   3 X 3
+                                                1X
+                                Krot,CM =                 ωa Iab ωb .                       (37)
+                                                2 a=1 b=1
+
+The matrix elements are
+                                                                             
+                                           mi ri02 δab − x0ia x0ib .
+                                       X
+                               Iab =                                                        (38)
+                                       i
+
+
+Here δab is the Kronecker delta:
+                                                (
+                                                     1, a = b,
+                                       δab =                                                (39)
+                                                     0, a 6= b.
+
+    Equivalently, in matrix notation,
+
+                                            1
+                                   Krot,CM = ω T ICM ω.                                     (40)
+                                            2
+
+    The full kinetic energy is therefore
+
+                                   1       1
+                                       2
+                                K = M VCM + ω T ICM ω.                                      (41)
+                                   2       2
+
+                                                     6
+9      Meaning of mass and inertia matrix
+The total mass M and the inertia matrix ICM are the minimum mass-distribution
+information needed to describe the basic dynamical response of a rigid body to external
+forces and torques.
+    The translational equation is
+
+                                         Fext = M aCM .                             (42)
+
+The rotational dynamics about the center of mass are controlled by the inertia matrix.
+In a body-fixed frame, they are described by Euler’s equations. In compact form, angular
+momentum about the center of mass is
+
+                                         LCM = ICM ω.                               (43)
+
+The applied external torque changes angular momentum:
+                                                    dLCM
+                                        τext,CM =        .                          (44)
+                                                     dt
+     Thus:
+     • M determines the response to net external force;
+     • ICM determines the response to external torque.
+The full microscopic mass distribution contains much more information, but for rigid-body
+translation and rotation, it enters the equations of motion through M and ICM .
+
+
+10      Examples of inertia matrices
+All examples in this section use the center of mass as the origin.
+
+10.1     Thin bar of length L and mass M
+Let the bar lie along the x-axis, from x = −L/2 to x = L/2. Then y = z = 0. The linear
+mass density is
+                                             M
+                                         λ=    .                                  (45)
+                                             L
+   The inertia components are
+                                    Z
+                            Ixx =       (y 2 + z 2 ) dm = 0,                        (46)
+                                    Z                      Z
+                            Iyy =       (x2 + z 2 ) dm =       x2 dm,               (47)
+                                    Z                      Z
+                            Izz =       (x2 + y 2 ) dm =       x2 dm.               (48)
+
+
+
+                                                7
+Now                                                               "     #L/2
+                                                                      x3       M L2
+                                   Z L/2
+                                               M
+                      Z
+                           2                    2
+                          x dm =      x λ dx =                               =      .   (49)
+                                 −L/2          L                      3 −L/2    12
+
+Therefore                                                                
+                                        0               0            0
+                                Ibar =  0            1
+                                                        M L2         0 .               (50)
+                                                                          
+                                 CM                 12
+                                                                  1      2
+                                        0               0         12 M L
+
+
+10.2   Thin two-dimensional disk of radius R and mass M
+Let the disk lie in the xy-plane, with symmetry axis z. By symmetry,
+
+                                                    Ixx = Iyy .                         (51)
+
+For a uniform disk,
+                                             1
+                                       Izz = M R2 .                                     (52)
+                                             2
+Since all mass lies in the xy-plane, z = 0, and
+                                        Z
+                                Izz =       (x2 + y 2 ) dm = Ixx + Iyy .                (53)
+
+Thus
+                                                   1
+                                        Ixx = Iyy = M R2 .                              (54)
+                                                   4
+Therefore                                                                     
+                                            1   2
+                                            4MR            0             0
+                               Idisk
+                                CM =           0        1
+                                                         4MR
+                                                             2           0 .           (55)
+                                                                            
+                                                                       1   2
+                                                0          0           2MR
+
+
+10.3   Thin ring of radius R and mass M
+Let the ring lie in the xy-plane, with symmetry axis z. All mass is at distance R from
+the origin, so
+                                       Izz = M R2 .                                (56)
+Again, by symmetry,
+                                                    Ixx = Iyy ,                         (57)
+and because the ring lies in the xy-plane,
+
+                                            Izz = Ixx + Iyy .                           (58)
+
+Therefore
+                                                   1
+                                        Ixx = Iyy = M R2 .                              (59)
+                                                   2
+
+
+                                                        8
+Thus                                                          
+                                        1   2
+                                        2MR            0    0
+                            Iring
+                             CM =       0           1
+                                                     2MR
+                                                         2  0 .                       (60)
+                                                               
+                                         0             0   M R2
+
+
+11      Dependence of the inertia matrix on orientation
+The inertia matrix depends on the orientation of the coordinate axes. Throughout this
+discussion, the origin is kept fixed at the center of mass.
+    If the axes are rotated, the components of ICM generally change. However, because
+the inertia matrix is real and symmetric, there always exists a special orthonormal set of
+axes in which it becomes diagonal:
+                                                         
+                                          I1 0 0
+                                   ICM =  0 I2 0  .                                  (61)
+                                                 
+                                           0 0 I3
+
+These axes are called the principal axes, and I1 , I2 , I3 are the principal moments of
+inertia.
+    In principal axes,
+                                      1        1         1
+                           Krot,CM = I1 ω12 + I2 ω22 + I3 ω32 .                    (62)
+                                      2        2         2
+This is the simplest possible form of the rotational kinetic energy.
+
+
+12      Exact point-mass model with six masses
+Suppose the principal axes of the body have been chosen as the coordinate axes. Then
+the inertia matrix is diagonal:
+                                                          
+                                        I11 0  0
+                                 ICM =  0 I22 0  .                                   (63)
+                                                 
+                                         0  0 I33
+
+    We can model the same total mass and principal moments using six point masses
+arranged symmetrically:
+     • two masses mx at (+Lx , 0, 0) and (−Lx , 0, 0),
+     • two masses my at (0, +Ly , 0) and (0, −Ly , 0),
+     • two masses mz at (0, 0, +Lz ) and (0, 0, −Lz ).
+Because of the symmetric placement, the center of mass is at the origin and the off-diagonal
+inertia components vanish.
+    The total mass condition is
+
+                                  M = 2(mx + my + mz ).                                (64)
+
+                                                 9
+   The principal moments are
+                                   I11 = 2my L2y + 2mz L2z ,                      (65)
+
+                                  I22 = 2mx L2x + 2mz L2z ,                       (66)
+
+                                  I33 = 2mx L2x + 2my L2y .                       (67)
+
+12.1    Solving for the lengths
+Choose any positive masses mx , my , mz satisfying
+                                  M = 2(mx + my + mz ).                           (68)
+Then solve for Lx , Ly , Lz .
+   Let
+                        A = mx L2x ,        B = my L2y ,           C = mz L2z .   (69)
+Then equations (65) to (67) become
+                                         I11 = 2B + 2C,                           (70)
+                                         I22 = 2A + 2C,                           (71)
+                                         I33 = 2A + 2B.                           (72)
+Divide by 2:
+                                           I11
+                                               = B + C,                           (73)
+                                            2
+                                           I22
+                                               = A + C,                           (74)
+                                            2
+                                           I33
+                                               = A + B.                           (75)
+                                            2
+Solving,
+                                          I22 + I33 − I11
+                                       A=                 ,                       (76)
+                                                 4
+                                          I11 + I33 − I22
+                                       B=                 ,                       (77)
+                                                 4
+                                          I11 + I22 − I33
+                                       C=                 .                       (78)
+                                                 4
+Therefore
+                                               I22 + I33 − I11
+                                   L2x =                       ,                  (79)
+                                                    4mx
+                                               I11 + I33 − I22
+                                       L2y =                   ,                  (80)
+                                                    4my
+                                               I11 + I22 − I33
+                                       L2z =                   .                  (81)
+                                                    4mz
+
+
+                                                  10
+  For real lengths, the right-hand sides must be nonnegative. Thus the principal
+moments must satisfy the triangle-type inequalities
+
+                                      I22 + I33 ≥ I11 ,                          (82)
+                                      I11 + I33 ≥ I22 ,                          (83)
+                                      I11 + I22 ≥ I33 .                          (84)
+
+These are satisfied by physical real bodies.
+
+12.2     Example: thin ring using four masses
+Consider a thin ring of total mass M and radius R, lying in the xy-plane with symmetry
+axis z. Its principal moments are
+                                       1
+                            I11 = I22 = M R2 ,       I33 = M R2 .                (85)
+                                       2
+     We can model it with four masses by setting
+                                                          M
+                               mz = 0,      mx = my =       .                    (86)
+                                                          4
+The total mass is then
+                                            M   M
+                                                         
+                            2(mx + my ) = 2   +               = M.               (87)
+                                            4   4
+
+     Using equations (79) and (80),
+
+                          I22 + I33 − I11   1
+                                              M R2 + M R2 − 12 M R2
+                    L2x =                 = 2                                    (88)
+                               4mx                  4(M/4)
+                          MR  2
+                        =       = R2 ,                                           (89)
+                           M
+                          I11 + I33 − I22
+                    L2y =                 = R2 .                                 (90)
+                               4my
+
+Therefore
+                                      Lx = Ly = R.                               (91)
+
+This gives four masses M/4 at (±R, 0, 0) and (0, ±R, 0).
+
+
+13      Exercise 1: rotational kinetic energy of the six-mass
+        model
+Consider the six-mass model in principal axes.
+
+
+
+                                             11
+Part (a): using the inertia matrix
+Since the inertia matrix is diagonal,
+                                       1         1         1
+                              Krot,CM = I11 ω12 + I22 ω22 + I33 ω32 .                        (92)
+                                       2         2         2
+Using the six-mass expressions,
+                                        1
+                               Krot,CM = (2my L2y + 2mz L2z )ω12                             (93)
+                                        2
+                                          1
+                                        + (2mx L2x + 2mz L2z )ω22                            (94)
+                                          2
+                                          1
+                                        + (2mx L2x + 2my L2y )ω32 .                          (95)
+                                          2
+
+Part (b): using point velocities
+For each point mass,
+                                             vi0 = ω × ri0 .                                 (96)
+Let
+                                          ω = (ω1 , ω2 , ω3 ).                               (97)
+      For the two x-axis masses at r = (±Lx , 0, 0),
+
+                                      |ω × r|2 = L2x (ω22 + ω32 ).                           (98)
+
+Their total contribution is
+                                1
+                             2 · mx L2x (ω22 + ω32 ) = mx L2x (ω22 + ω32 ).                  (99)
+                                2
+      For the two y-axis masses,
+
+                                      |ω × r|2 = L2y (ω12 + ω32 ),                          (100)
+
+so the contribution is
+                                           my L2y (ω12 + ω32 ).                             (101)
+      For the two z-axis masses,
+
+                                      |ω × r|2 = L2z (ω12 + ω22 ),                          (102)
+
+so the contribution is
+                                           mz L2z (ω12 + ω22 ).                             (103)
+      Adding all contributions,
+
+       Krot,CM = mx L2x (ω22 + ω32 ) + my L2y (ω12 + ω32 ) + mz L2z (ω12 + ω22 )            (104)
+                = (my L2y + mz L2z )ω12 + (mx L2x + mz L2z )ω22 + (mx L2x + my L2y )ω32 .   (105)
+
+
+                                                   12
+Using
+                                   I11 = 2my L2y + 2mz L2z ,                   (106)
+                                   I22 = 2mx L2x + 2mz L2z ,                   (107)
+                                   I33 = 2mx L2x + 2my L2y ,                   (108)
+this becomes
+                                  1         1         1
+                         Krot,CM = I11 ω12 + I22 ω22 + I33 ω32 .               (109)
+                                  2         2         2
+Thus both methods agree.
+
+
+14      Exercise 2: ring rolling down an inclined plane
+Consider a thin ring of mass M and radius R rolling without slipping down an inclined
+plane at angle θ to the horizontal.
+   Let s be the coordinate of the center of mass measured down the plane. Then
+                                          VCM = ṡ.                            (110)
+Rolling without slipping gives
+                                           ṡ = Rω.                            (111)
+For a thin ring,
+                                        ICM = M R2                             (112)
+about its symmetry axis.
+
+14.1    Kinetic energy
+The total kinetic energy is
+                                1       1
+                             K = M ṡ2 + ICM ω 2 .                             (113)
+                                2       2
+                            2
+Using ω = ṡ/R and ICM = M R ,
+                                 1       1    ṡ2
+                              K = M ṡ2 + M R2 2 = M ṡ2 .                     (114)
+                                 2       2    R
+
+14.2    Potential energy
+If s increases downward, the height of the center of mass decreases as
+                                     h(s) = h0 − s sin θ.                      (115)
+Thus
+                              U = M gh(s) = M gh0 − M gs sin θ.                (116)
+The constant M gh0 does not affect the equation of motion, so we may use
+                                      U = −M gs sin θ.                         (117)
+
+                                              13
+14.3    Lagrangian and equation of motion
+The Lagrangian is
+                            L = K − U = M ṡ2 + M gs sin θ.                            (118)
+The Lagrange equation is
+                                    d        ∂L              ∂L
+                                                   
+                                                        −       = 0.                   (119)
+                                    dt       ∂ ṡ            ∂s
+Now
+                           ∂L                           d        ∂L
+                                                                       
+                                = 2M ṡ,                                    = 2M s̈,   (120)
+                           ∂ ṡ                         dt       ∂ ṡ
+and
+                                         ∂L
+                                            = M g sin θ.                               (121)
+                                         ∂s
+Therefore
+                                    2M s̈ − M g sin θ = 0.                             (122)
+Hence
+                                              1
+                                          s̈ = g sin θ.                                (123)
+                                              2
+   The acceleration of the center of mass of a rolling ring down an inclined plane is
+therefore
+                                          g sin θ
+                                   aCM =          .                             (124)
+                                             2
+
+15      Summary of core formulas
+
+                             v = v0 + ω × (r − r0 ),                                   (125)
+                      v2 − v1 = ω × (r2 − r1 ),                                        (126)
+                                 1 X
+                         rCM =        mi ri ,                                          (127)
+                                M i
+                             P = M vCM ,                                               (128)
+                            ri = rCM + ri0 ,                                           (129)
+                            vi = vCM + vi0 ,                                           (130)
+                            vi0 = ω × ri0 ,                                            (131)
+                             ai = aCM + ω̇ × ri0 + ω × (ω × ri0 ),                     (132)
+                                                                             
+                                         mi ri02 δab − x0ia x0ib ,
+                                    X
+                            Iab =                                                      (133)
+                                     i
+                                1       1
+                                    2
+                             K = M VCM + ω T ICM ω.                                    (134)
+                                2       2
+
+
+
+
+                                                    14
+

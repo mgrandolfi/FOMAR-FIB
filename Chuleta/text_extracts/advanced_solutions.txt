@@ -1,0 +1,175 @@
+Solutions to Advanced Problems
+
+
+   1-DOF Arm:
+   The total transformation 0W T is
+
+
+
+                                                                                                           
+                                            cos(θ1 + θ2) − sin(θ1 + θ2)      0 L1 cos(θ1) + L2 cos(θ1 + θ2)
+  0                                        sin(θ1 + θ2) cos(θ1 + θ2)        0 L1 sin(θ1) + L2 sin(θ1 + θ2) 
+                                          
+  W T = rz[θ1 ].tx[L1 ].rz[θ2 ].tx[L2 ] = 
+                                                                                                            
+                                                 0              0            1              0               
+                                                 0              0            0              1
+
+                                      
+                                     x
+                                    y 
+                                    0  we get the equations:
+Imposing that the fourth column is    
+
+                                     1
+
+
+
+                                      L1 cos(θ1) + L2 cos(θ1 + θ2) = x
+
+
+                                       L1 sin(θ1) + L2 sin(θ1 + θ2) = y
+from which we get
+                                    x2 + y 2 = L12 + 2L1L2 cos(θ2) + L22
+and
+                                                   x + y 2 − L12 − L22
+                                                  2                   
+                                                −1
+                                      θ2 → cos                                                          (1)
+                                                          2L1L2
+                                                                 p
+   If we describe the end-point (x, y) in polar coordinates (d = x2 + y 2 , α = arctan(y/x) ) and we define
+                              L2 sin(θ2)
+θ1 ≡ α − β, then T an(β) = L1+L2   cos(θ2) and we get
+
+                                               y                                 
+                                          −1             −1         L2 sin(θ2)
+                               θ1 → tan              − tan                                                  (2)
+                                                x                 L1 + L2 cos(θ2)
+
+   Then eqs 1 and 2 provide the angles (θ1 , θ2 ) .
+
+
+
+
+                                                         1
+   2. Gimbal Lock: When θx = 90◦ in a ZXY sequence, the rotation axes for Z and Y become collinear.
+The matrix becomes
+                                                                             
+                                               cos(θy + θz) 0   sin(θy + θz)
+                 R = rz(θz).rx(90º).ry(θy) =  sin(θy + θz) 0 − cos(θy + θz) 
+                                                    0       1        0
+
+   which means that
+   the resulting x axis is x0 having rotated by θy + θz around z0;
+   the resulting z axis is y0 having rotated by θy + θz around z0;
+   and the resulting y axis is z0.
+
+
+   3. Relative Transformation: PC T = (W    −1 ·W T . Given the inputs:
+                                       P T)     C
+
+                                     −1
+                      P
+                      C T = T (z, 10)   · T (z, 10) · R(z, 45◦ ) · T (x, 5) = R(z, 45◦ ) · T (x, 5)
+
+the result is: a rotation of 45◦ in Z followed by a translation of 5 in the new X.
+
+
+
+4. Matrix Inversion: For a pair of homogeneous transformations H = (R, P ) and H ′ = (R′ , P ′ ) the
+matrix product H.H ′ produces, for the 3x3 upper left rotation part R.R′ ,and P + R.P ′ in the upper 3
+positions of the 4th column. The bottom column is always (0, 0, 0, 1).
+   If H ′ = (RT , −RT P ) the 3x3 upper left rotation part of H.H ′ is then R.RT = I3x3 and the upper 3
+positions in the last column are P + R.P ′ = P − R.RT P = P − P = 0. Then we have proved that
+
+                                                     H.H ′ = I4x4
+
+
+
+   Let us take the Lab system with (x,y)=horizontal plane, k pointing upwards.
+   If we set a camera at position P = (0, 5, 10) looking at the Lab origin, then C Lab T = T (R, P ) with
+
+    P = (0, 5, 10)
+
+    The camera zc axis points towards the Lab origin, therefore we can write:
+
+    The rotation R is R = rx (α).rx (π) where α = angle(klab , P ) :
+
+                                                               (0, 5, 10)  2
+                                           Cos(α) == (0, 0, 1). √         =√
+                                                                   125       5
+
+     and is negative (in the direction contrary to xlab ) : α = −ArcCos( √25 ) , i.e
+
+                                                            2
+                                           R = rx (−ArcCos( √ )).rx (π)
+                                                             5
+
+   Then the inverse matrix C Lab T −1 is Lab C T =T (R′ , P ′ ) with
+                                                                      2
+                                    R′ = RT = R−1 = rx (π)rx (ArcCos( √ ))
+                                                                       5
+                                                                         
+                                                  1  0              0
+                                              ′  0 − √2           √1
+                                             R =
+                                                                          
+                                                        5            5    
+                                                  0 − √15         − √25
+
+
+
+
+                                                           2
+and                                                                       
+                                         1  0                         0
+                                                                                      
+                                                                             0       0
+                           ′    ′       0 − √2
+                          P = −R P = −                             √1       5 = √ 0 
+                                                                      5 .
+                                                                          
+                                               5
+                                         0 − √15                   − √52
+                                                                             10     5 5
+i.e,                                                                                    
+                                                        1  0                    0     0
+                                                       0 − √2                √1      0 
+                                    C        ′   ′            5                 5     √ 
+                                 Lab T = T (R , P ) = 
+                                                      
+                                                       0 − √15              − √25   5 5 
+                                                                                         
+
+                                                        0  0                    0     1
+       The position of the Lab origin in the {C} system is just the contents of the 4th column, or simply:
+                                                              
+                                                           0
+                                                 P′ =  √  0 
+                                                         5 5
+                                                     √        √
+i.e, right in the z axis, a positive distance 5          5=       52 + 102 as expected.
+
+
+
+       5. Screw Motion:
+
+                                           A
+                                       B       T = tz (v t).rz (ωt) = rz (ωt).tz (v t);
+       in order to transform the coordinates of a point from B to A, we apply A P (t) = B A T (t)B P :
+                                                                               
+                                       cos(ωt) − sin(ωt) 0 0        1       cos(ωt)
+                            A
+                                       sin(ωt) cos(ωt) 0 0  0  sin(ωt) 
+                              P (t) = 
+                                       0
+                                                                  =             
+                                                    0      1 vt 0  vt 
+                                           0        0      0 1      1          1
+
+
+
+
+                                                                  3
+

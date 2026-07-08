@@ -1,0 +1,82 @@
+                                Final exam FoMAR
+
+                                       June 16th 2021
+
+
+
+
+Problem 1
+Consider the three-degree-of-freedom manipulator shown in the gure (you can consider d = 0 for
+all calculations). Determine:
+    1) the reference systems associated with each moving element and the Denavit-Hartenberg
+table describing the system.
+    2) The coordinates of the base position expressed in the system 3, when {θ1 = 90º, θ2 =
+15º, θ3 = 30º}. You can express the result in terms of products of matrices and vectors, provided
+that you completely specify the contents of each of them.
+    Data: L1 = 450 mm, L2 = 400 mm , L3 = 300 mm.
+
+
+
+
+                                               1
+Problem 2
+
+
+Consider a large ring, kind of hula hoop, and a reference frame S {x, y, z} attached to the ring,
+moving with it (see gures for two example congurations) and a Lab reference frame {0} ≡
+{x0 , y0 , z0 }, with origin on the ground, x0 pointing vertically upwards, and {y0 , z0 } spanning the
+horizontal plane.
+
+
+
+
+    We put the ring in contact with the ground (horizontal and completely at), then we push it
+and let it go with an arbitrary initial impulse, such that it gets rolling, in contact with the ground
+and without sliding. We choose to describe the ensuing movement by means of six degrees of
+freedom {x, y , z, θx , θy , θz }:
+                                     T (x, y, z) R(x, θx ) R(y, θy ) R(z, θz )
+                             {Lab}                                             {S}
+                                                      −→
+
+
+a) Find the coordinates of a generic point of the ring S P = (R cos(γ), R sin(γ), 0) in the Lab
+system, assuming we know the values of the six degrees of freedom {x, y , z, θx , θy , θz } (You may
+want to add one elementary transformation to the set T (x, y, z) R(x, θx ) R(y, θy ) R(z, θz ) T7 so
+that the point coordinates in the new {7} system are (R, 0, 0) ). The result should depend on
+{x, y , z, θx , θy , θz , γ}. You can express the result in terms of products of matrices and vectors,
+provided that you specify them.
+
+b) During the movement (with {x, y , z, θx , θy , θz } = {x(t), y(t) , z(t), θx (t), θy (t), θz (t)}), one of
+the points of the ring is in contact with the ground at any time t. In order to nd it, identify this
+point with the generic point of a) and nd the value of γ , as a function of the degrees of freedom
+{x(t), y(t) , z(t), θx (t), θy (t), θz (t)}. (hint: the heigth of the contact point is the absolute minimum
+of all ring points. Also, note that at any time cos(θy (t)) > 0). The solution can depend on t via
+{x(t), y(t) , z(t), θx (t), θy (t), θz (t)} if the ring is in movement.
+
+
+
+c) Show that the point of the ring in contact with the ground has Lab coordinates
+
+          {x(t) − R cos(θy (t)), y(t) − R sin(θx (t)) sin(θy (t)), z(t) + R cos(θx (t)) sin(θy (t))}
+
+                                                      2
+d) Compute from the previous expression the velocity of the point of the ring in contact with the
+ground and impose that its (vector) velocity is actually zero. This provides 3 equations involving
+{x, y , z, θx , θy , θz } and {ẋ, ẏ , ż, θ̇x , θ̇y , θ̇z }. Find out these 3 equations and from there nd out
+ẋ = ẋ( θx , θy , θz , θ̇x , θ̇y , θ̇z ) , ẏ = ẏ( θx , θy , θz θ̇x , θ̇y , θ̇z ) and ż = ż( θx , θy , θz θ̇x , θ̇y , θ̇z ).
+
+
+
+e) It can be shown that the kinetic energy of this system when the ring is in motion is given by
+                 1                                                        3           1
+              K = M R2 θ̇x2 (5 − 3 cos (2 θy )) + M R2 θ̇x θ̇z sin (θy ) + M R2 θ̇y2 + M R2 θ̇z2
+                 8                                                        4           2
+Taking into account that the CM of the ring is (0, 0, 0) in the {S}, system, compute (in the Lab
+reference frame) the gravitational potential energy V = M gh, h being the relative heigth of the
+center of mass relative to the ground, as a function of the degrees of freedom {θx (t), θy (t), θz (t)}.
+
+
+
+
+                                                               3
+

@@ -1,0 +1,765 @@
+     Physics Problem Set: Mechanics with Numerical
+
+                                          Solutions
+
+
+
+
+Problem 1: The Asymmetric Satellite in Orbit
+
+A research satellite can be modeled as a rectangular parallelepiped of mass M with
+principal moments of inertia I , I , I . The satellite travels in a stable circular orbit of
+radius R around the Earth with an orbital velocity v . Simultaneously, the satellite
+                               x     y    z
+
+
+spins about its own principal z -axis (which remains perpendicular to the orbital plane)
+                                                          cm
+                                 ′
+
+at a constant angular velocity Ω.
+Data Parameters: M = 1200 kg, R = 7000 km = 7.0 × 10 m, v            6         = 7500 m/s,
+I = 850 kg · m , and Ω = 0.5 rad/s.
+                                                                              cm
+                2
+ z
+
+
+Questions:
+  1. Find the analytical expression for the total angular momentum vector ⃗L of the
+     satellite relative to the center of the Earth.
+  2. Compute the numerical magnitude of the total angular momentum |L|⃗ .
+Detailed Resolution: 1. The total angular momentum is the sum of the orbital
+angular momentum (treating the center of mass as a point mass) and the intrinsic spin
+angular momentum:
+                       ⃗ =L
+                       L  ⃗ orbital + L         ⃗ × M⃗vcm ) + Iz Ωk̂ ′
+                                      ⃗ spin = (R
+
+Since the z -axis is perpendicular to the orbital plane, both vectors point in the same
+           ′
+
+direction, simplifying the magnitude to:
+                                     L = M Rvcm + Iz Ω
+2. Plugging in the parameters:
+               Lorbital = 1200 × (7.0 × 106 ) × 7500 = 6.30 × 1013   kg · m /s
+                                                                          2
+
+
+                                                  kg · m /s
+                            Lspin = 850 × 0.5 = 425             2
+
+                   L = 6.30 × 10 + 425 = 6.30 × 10 kg · m /s
+                                     13                    13        2
+
+*(Note: The intrinsic spin contributes a negligible amount to the total macroscopic
+angular momentum, but it is exactly accounted for).*
+   
+                                         1
+Problem 2: The Ice Skaters and the Tether
+
+Two ice skaters, each modeled as a point mass m, are connected by a light inextensible
+rope of initial length 2L. Initially, they rotate in a friction-free, gravity-isolated envi-
+ronment around their common center of mass with an initial angular velocity ω . One
+skater gradually pulls the rope in until the distance between them is halved to L.
+                                                                                           0
+
+
+
+
+Data Parameters: m = 65 kg, 2L = 4.0 m (so L                 = 2.0 m radius from center),
+and ω = 2.0 rad/s.
+                                                         initial
+       0
+
+
+Questions:
+
+   1. Determine the nal angular velocity ω of the system when the distance between
+      them is halved to L (meaning each skater is at a radius of L/2 = 0.5 m from the
+                                                f
+
+
+      center of mass).
+   2. Is the total kinetic energy of the skaters conserved during this process? Compute
+      the initial and nal kinetic energies to prove your reasoning.
+Detailed Resolution: 1. Total angular momentum about the center of mass is con-
+served because no external torques act on the system.
+                                         I0 ω0 = If ωf
+
+The initial moment of inertia is I = 2 · mL    2
+                                               initial = 2 · mL
+                                                                  2   . The nal moment of inertia
+is I = 2 · m(L/2) = mL . Thus, I = I .
+                                     0
+                   2   1     2               1
+   f                   2                 f   4 0
+
+
+                           ωf =
+                                  I0
+                                  If
+                                     ω0 = 4ω0 = 4 × 2.0 = 8.0      rad/s
+2. Let's evaluate kinetic energy:
+                    1        1
+               K0 = I0 ω02 = (2 × 65 × 2.02 ) × 2.02 = 260 × 4 = 1040
+                    2        2
+                                                                                   J
+                                                                      J
+                                     
+                      1        1 260
+                 Kf = If ωf2 =          × 8.02 = 32.5 × 64 = 4160
+                      2        2   4
+Kinetic energy is **not conserved**. It increases by a factor of 4 because the skaters
+perform internal work pulling themselves closer against the centrifugal force.
+   
+Problem 3: Inelastic Collision on a Free-Floating Disk
+
+A uniform solid disk of mass M and radius R is initially at rest on a frictionless horizontal
+ice rink. A small particle of mass m moving with a horizontal velocity ⃗v impacts the
+disk tangentially along its edge and becomes instantly embedded in it.
+                                                                                       0
+
+
+
+
+                                           2
+Data Parameters:         M = 4.0      kg, R = 0.5 m, m = 0.5 kg, and v = 12.0 m/s.
+                                                                                0
+
+
+Questions:
+
+   1. Calculate the post-collision linear velocity of the system's center of mass v .                   cm
+
+   2. Calculate the nal angular velocity ω of the combined disk-particle system relative
+      to its new center of mass.
+Detailed Resolution: 1. Linear momentum conservation:
+
+                                                                  × 12.0 = 1.33 m/s
+                                            m              0.5
+       mv = (M + m)v
+             0               =⇒ v =
+                            cm            cm      v =      0
+                                          M +m          4.0 + 0.5
+2. Angular momentum conservation about the original center of the disk (O):
+                   L        = mv R = 0.5 × 12.0 × 0.5 = 3.0 kg · m /s
+                      initial,O       0
+                                                                                    2
+
+
+After the collision, the new center of mass G shifts towards the particle by a distance d
+from O:
+                                                     = 0.0556 m
+                                 mR        0.5 × 0.5
+                           d=           =
+                                M +m          4.5
+The total moment of inertia about G using the parallel axis theorem is:
+                                                          
+                                          1
+                               IG =         M R 2 + M d2       + m(R − d)2
+                                          2
+
+                                                                                                             kg·m
+                                    
+           1
+IG =         · 4 · 0.5 + 4 · 0.0556 +0.5·(0.5−0.0556)2 = (0.5+0.0123)+0.0988 = 0.6111
+                      2            2                                                                            2
+           2
+Conserving angular momentum about the nal center of mass G:
+           Linitial,G = mv0 (R − d) = 0.5 × 12.0 × (0.5 − 0.0556) = 2.6664                  kg · m /s
+                                                                                                    2
+
+
+
+                               ω=
+                                    Linitial,G
+                                       IG
+                                               =
+                                                 2.6664
+                                                 0.6111
+                                                        = 4.36          rad/s
+   
+Problem 4: The Elliptical Orbit of a Comet
+
+A comet of mass m moves in an elliptical orbit around the Sun (mass M ≫ m). At
+perihelion (the point of closest approach), the comet is at a distance r from the Sun and
+                                                                                                S
+
+
+has a speed v . At aphelion (the farthest point), it is at a distance r .
+                                                                                        p
+                 p                                                                      a
+
+
+Data Parameters: r = 8.0 × 10 m, v = 55.0 × 10 m/s, and r = 5.0 × 10 m.
+                           p
+                                            10
+                                                   p
+                                                                    3
+                                                                                        a
+                                                                                                        12
+
+
+
+
+                                                    3
+Questions:
+
+   1. Use the conservation of angular momentum to nd the speed v of the comet at
+       aphelion.
+                                                                             a
+
+
+
+   2. Provide a rigorous physical justication explaining why angular momentum is con-
+       served despite the presence of a strong gravitational force.
+Detailed Resolution: 1. At both perihelion and aphelion, the position vector and
+velocity vector are perfectly perpendicular (sin θ = 1). Angular momentum conservation
+gives:                                                   r v           p p
+                               mrp vp = mra va =⇒ va =
+                                                                       ra
+
+                        va =
+                               (8.0 × 1010 ) × (55.0 × 103 )
+                                       5.0 × 1012
+                                                             = 880m/s
+2. **Justication:** The gravitational force is a central force directed entirely along
+the line connecting the comet ⃗and the Sun. Taking       the Sun as the origin, the position
+vector ⃗r and  the force vector F are collinear (F⃗ ∥ ⃗r), which yields a net torque of zero
+(τ⃗ = ⃗r × F⃗ = 0). Since torque is the rate of change of angular momentum, L⃗ remains
+strictly conserved.
+    
+Problem 5: The Particle on a Constrained Shrinking String
+
+A small sphere of mass m is attached to a string and rotates on a frictionless horizontal
+table. The string passes through a small hole at the center of the table. Initially, the
+sphere moves in a circular path of radius R with an angular velocity ω . An external
+operator beneath the table slowly pulls the string downwards, reducing the path radius
+                                                           0                     0
+
+
+to R .
+    1
+
+
+Data Parameters: m = 0.2 kg, R = 0.8 m, ω = 3.0 rad/s, and R = 0.4 m.
+                                           0                   0             1
+
+
+Questions:
+
+  1. Find the nal angular velocity ω of the sphere.
+                                               1
+
+  2. Derive the tension T (r) in the string as a function of the intermediate radius r and
+     calculate its initial value T (R ) and nal value T (R ).
+                                       0                                1
+
+
+Detailed Resolution: 1. Torque about the central hole is zero, conserving angular
+momentum:
+                                                         × 3.0 = 4 × 3.0 = 12.0 rad/s
+                                               2               2
+        2         2                  R     0       0.8
+   mR ω = mR ω =⇒ ω =
+        0 0       1 1           1          ω =         0
+                                     R     1       0.4
+
+
+                                                       4
+2. At any radius r, conservation of angular momentum states mr ω(r) = mR ω =⇒                     2           2
+
+           . The tension provides the required centripetal acceleration:
+                                                                                                              0 0
+        R02 ω0
+ω(r) =   r2
+                                                                             2
+                                                                    R02 ω0             mR04 ω02
+                                                                
+                                             2
+                        T (r) = mω(r) r = m                                       r=
+                                                                     r2                 r3
+
+Evaluating at the bounds:
+                                                             N
+                        T (R0 ) = mR0 ω02 = 0.2 × 0.8 × 3.02 = 1.44
+
+                                                      = 11.52 N
+                              0.2 × 0.8 × 3        4
+                                              0.73728           2
+                     T (R ) =1              =     3
+   
+                                   0.4         0.064
+
+
+Problem 6: The Conical Pendulum with a Central Guide
+
+A particle of mass m is suspended from a xed ceiling point O by a light rigid rod of
+length L. The particle is set into a conical pendulum motion, maintained in its precise
+path with the aid of a central magnetic force that continuously pulls it toward the vertical
+axis passing through O.
+Data Parameters: m = 0.1 kg, L = 1.0 m, initial radius r = 0.6 m, and initial
+angular velocity around the vertical axis ω = 5.0 rad/s.
+                                                                                              0
+                                                            0
+
+
+Questions:
+
+   1. If an external perturbation changes the radius of the path to r = 0.3 m, prove
+      that the component of the angular momentum along the vertical axis (L ) remains
+                                                                                                      1
+
+
+      invariant, and calculate the nal angular velocity ω .
+                                                                                                          z
+                                                                                   1
+
+
+Detailed Resolution: 1. The active forces acting on the particle are gravity (acting
+vertically down, parallel to the z-axis, producing no z-torque), tension along the rigid rod
+(pointing directly to the origin O, yielding zero total torque), and the central magnetic
+force (pointing directly toward the vertical axis, hence intersecting it and exerting zero
+torque component along it). Because τ = 0, L is invariant.
+                                                   z                 z
+
+                                         Lz = mr02 ω0 = mr12 ω1
+
+                                                                                                  rad/s
+                                2                   2
+                            r0                   0.6
+                 ω1 =                 ω0 =                  × 5.0 = 4 × 5.0 = 20.0
+                            r1                   0.3
+   
+
+
+                                                            5
+Problem 7: Robotic Rigid Pendulum Actuator (Trajectory Control)
+
+A robotic link is modeled as a slender rigid rod of mass m and length L, pinned at one
+end. An actuator at the pivot applies a generalized torque τ . The link must move from
+the lower vertical position (θ = 0) to the horizontal position (θ = π/2) following the
+                                                                           θ
+
+
+specic path θ(t) = c · t .2
+
+
+
+Data Parameters: m = 3.0 kg, L = 2.0 m, g = 9.81 m/s , and it is required to reach
+                                                                           2
+
+the target position at t = 2.0 s.
+                       f
+
+
+Questions:
+
+  1. Determine the value of the constant c to satisfy the target boundary conditions.
+  2. Find the explicit time-dependent torque expression τ (t) needed to enforce this
+     motion and evaluate its value at t = 1.0 s.
+                                                                           θ
+
+
+
+
+Detailed Resolution: 1. Boundary condition: θ(2.0) = c(2.0) = π/2 =⇒ 4c =      2
+
+π/2 =⇒ c = π/8 ≈ 0.3927 rad/s . The trajectory parameters are:
+                                         2
+
+                                        π 2               π                π
+                               θ(t) =     t ,   θ̇(t) =     t,   θ̈(t) =
+                                        8                 4                4
+2. The moment of inertia of a slender rod pivoting about its end is I = mL . The   1   2
+
+equation of motion is:                                                             3
+
+
+                           L                           1        1
+               I θ̈ + mg     sin θ = τθ (t) =⇒ τθ (t) = mL2 θ̈ + mgL sin θ
+                           2                           3        2
+Plugging in the literal parameters:
+             1             π  1                     π                   π 
+     τθ (t) = (3.0)(2.02 )     + (3.0)(9.81)(2.0) sin    t2 = π + 29.43 sin    t2
+             3              4   2                      8                     8
+Evaluating at t = 1.0 s (θ = π/8 rad = 22.5 ):      ◦
+
+
+τθ (1.0) = 3.1416+29.43 sin(22.5◦ ) = 3.1416+29.43(0.3827) = 3.1416+11.262 = 14.40         N·m
+   
+Problem 8: Cylinder with Viscous Air Resistance
+
+A uniform solid cylinder of mass m and radius R rolls without slipping down a ramp
+inclined at an angle α. The single coordinate is the displacement x down the ramp. In
+addition to gravity, the cylinder experiences a non-conservative linear viscous drag force
+opposing its motion, given by F = −bẋ.
+                                    drag
+
+
+Data Parameters: m = 4.0 kg, R = 0.25 m, α = 30 , b = 0.8 N · s/m, and g =
+                                                                       ◦
+
+9.81 m/s .
+         2
+
+
+
+                                            6
+Objective:     Set up the equations and nd the explicit numerical value of the generalized
+acceleration ẍ when the system passes through x = 2.0 m with a velocity ẋ = 1.5 m/s.
+Detailed Resolution: 1. Kinetic Energy (K ):
+                                                                            2
+                 1      1      1       1                           1          ẋ   3
+              K = mẋ2 + Iω 2 = mẋ2 +                               mR2          = mẋ2
+                 2      2      2       2                           2          R    4
+
+2. Lagrangian Derivatives:
+                                             and ∂K
+                                          
+                           d        ∂K          3
+                                               = mẍ,   =0
+                           dt       ∂ ẋ        2  ∂x
+
+3. Total Generalized Force (F ): The gravity potential relative to the starting point
+along the ramp is V (x) = −mgx sin α. The non-conservative drag force is Q = −bẋ.
+                                       x
+                                                                                               nc
+                                                                                               x
+
+                                           ∂V
+                              Fx = −          + Qnc
+                                                 x = mg sin α − bẋ
+                                           ∂x
+4. Equation of Motion:
+                     3                             2          2b
+                       mẍ = mg sin α − bẋ =⇒ ẍ = g sin α −    ẋ
+                     2                             3          3m
+5. Numerical Evaluation: Plugging in the given values:
+                 2
+             ẍ = (9.81) sin(30◦ ) −
+                 3
+                                     2(0.8)
+                                     3(4.0)
+                                            (1.5) = 3.27 − 0.20 = 3.07               m/s   2
+
+
+
+   
+Problem 9: Pendulum of Explicitly Time-Varying Length
+
+A point mass m is attached to a string passing through a small hole in a ceiling. An
+overhead mechanism retracts the string such that the instantaneous length of the pen-
+dulum varies explicitly with time as l(t) = l − vt. The angular position θ is the chosen
+generalized coordinate.
+                                                           0
+
+
+
+
+Data Parameters: m = 0.5 kg, l = 2.0 m, v = 0.2 m/s, θ = 45 ( rad), θ̇ =               ◦       π
+
+1.2 rad/s, θ̈ = −0.5 rad/s , g = 9.81 m/s , at time t = 5.0 s.
+                                                   0                                           4
+                          2                            2
+
+
+
+Objective: Derive the governing equation for θ(t) and compute the exact value of the
+required generalized force (torque) F due to gravity at a specic time step.
+                                               θ
+
+
+
+
+                                                           7
+Detailed Resolution:        1. Kinetic Energy (K ):˙ In polar coordinates with a moving
+constraint l(t), the velocity components are radial l and transverse lθ̇.
+                                            1                 
+                                         K = m l˙2 + l(t)2 θ̇2
+                                            2
+2. Lagrangian Derivatives with respect to θ:
+                                               and ∂K
+                                  
+                   d        ∂K
+                                       = 2ml(t)l˙θ̇ + ml(t)2 θ̈,
+                                                          =0
+                   dt       ∂ θ̇                      ∂θ
+
+3. Generalized Gravity Force (F ): Setting the reference potential at the ceiling
+height, V (θ) = −mgl(t) cos θ.
+                                                θ
+
+
+
+                                                ∂V
+                                       Fθ = −      = −mgl(t) sin θ
+                                                ∂θ
+4. Equation of Motion Formulation:
+                                ml(t)2 θ̈ + 2ml(t)l˙θ̇ = −mgl(t) sin θ
+
+5. Numerical Evaluation: First, calculate l(t) and l˙ at t = 5.0 s:
+                   l(5.0) = 2.0 − (0.2 × 5.0) = 1.0 m, l˙ = −0.2 m/s
+
+The total generalized torque due to gravity acting on the system at this state is:
+                     F = −(0.5)(9.81)(1.0) sin(45 ) = −3.47 N · m
+                        θ
+                                                               ◦
+
+
+   
+Problem 10: Spacecraft with Linear Mass Loss
+
+A small satellite rotates freely about its central axis. To adjust orientation, small
+thrusters re gas outwards, reducing the system's moment of inertia linearly over time:
+I(t) = I − αt. The thrusters apply a constant torque τ .
+        0                                                              0
+
+
+Data Parameters: I = 150 kg · m , α = 2.0 kg · m /s, and τ = 12.0 N · m.
+                            0
+                                                2                  2
+                                                                               0
+
+
+Questions:
+
+  1. Derive the explicit angular acceleration θ̈(t) as a function of time, remembering
+     that angular momentum dynamics state (I θ̇) = τ .    d
+                                                          dt               0
+
+  2. Compute the numerical value of the angular acceleration θ̈ at t = 15 s.
+
+
+                                                      8
+Detailed Resolution:         1. Expanding the torque equation:
+                             d                            ˙ θ̇ = τ0
+                                (I(t)θ̇) = τ0 =⇒ I(t)θ̈ + I(t)
+                             dt
+
+Given I(t)
+      ˙ = −α:
+
+                                                                       τ0 + αθ̇(t)
+                          (I0 − αt)θ̈ − αθ̇ = τ0 =⇒ θ̈(t) =
+                                                                         I0 − αt
+Alternatively, integrating the initial expression directly yields the angular velocity if the
+system starts from rest (θ̇(0) = 0):
+                                                                       τ0 t
+                               I(t)θ̇(t) = τ0 t =⇒ θ̇(t) =
+                                                                     I0 − αt
+
+Substituting θ̇(t) back into the acceleration formula:
+                                               
+                                         τ0 t
+                          τ0 + α       I0 −αt           τ0 (I0 − αt) + τ0 αt      τ0 I0
+                θ̈(t) =                             =                        =
+                              I0 − αt                        (I0 − αt)2        (I0 − αt)2
+
+2. Plugging in the numerical parameters at t = 15 s:
+                            I(15) = 150 − (2.0 × 15) = 120 kg · m              2
+
+
+
+                                                      = 0.125 rad/s
+                                   12.0 × 150    1800                              2
+                          θ̈(15) =            =     2
+                                     (120)      14400
+   
+Problem 11: Sliding Block on an Inclined Moving Wedge
+
+A wedge of mass M is free to slide horizontally without friction on a at surface; its
+position is denoted by x. A small block of mass m slides down the wedge's smooth
+surface, inclined at a xed angle α. The relative position of the block along the incline
+is denoted by s.
+Data Parameters: M = 6.0 kg, m = 2.0 kg, α = 45 , and g = 9.81 m/s .  ◦                     2
+
+
+
+Objective: Derive the absolute accelerations ẍ and s̈ solely as functions of the system
+parameters and evaluate their values.
+
+
+
+
+                                                          9
+Detailed Resolution:           1. Kinematics: The absolute position of the block is r =
+(x + s cos α)î − (s sin α)ĵ. Dierentiating yields the absolute velocity squared:
+                                                                                           m
+
+
+
+                                  2
+                                 vm = ẋ2 + ṡ2 + 2ẋṡ cos α
+
+2. Total Kinetic Energy (K ):
+                             1            1
+                          K = (M + m)ẋ2 + mṡ2 + mẋṡ cos α
+                             2            2
+3. Lagrangian Equations of Motion:
+                                (M + m)ẍ + ms̈ cos α = 0
+
+                                mẍ cos α + ms̈ = mg sin α
+4. Algebraic Decoupling and Results:
+                    s̈ =
+                             g sin α
+                           1 − mMcos
+                                    2α   =
+                                             9.81 × 0.7071
+                                               1 − 2×0.5
+                                                           = 7.93   m/s2
+
+                                  +m                6+2
+
+
+                 ẍ = −
+                          m cos α
+                                  s̈ = −
+                                         2 × 0.7071
+                                                    (7.93) = −1.40    m/s  2
+
+
+   
+                          M +m                8
+
+
+Problem 12: Ballistic Pendulum in a Non-Linear Fluid
+
+A point mass m is xed to the end of a rigid rod of length L and negligible mass.
+The pendulum oscillates through an angle θ relative to the lower vertical position. The
+entire apparatus is submerged in a uid that exerts a non-linear aerodynamic drag force
+proportional to the square of the linear velocity, modeled as F = −cv sgn(θ̇), where
+                                                                                   2
+
+v = Lθ̇.
+                                                                    drag
+
+
+
+Data Parameters: m = 0.5 kg, L = 1.2 m, c = 0.25 kg/m, g = 9.81 m/s .
+                                                                                       2
+
+
+
+Questions:
+
+  1. Determine the non-linear dierential equation for the generalized acceleration θ̈.
+  2. Compute the instantaneous value of θ̈ at an instant where θ = 30 ( rad) and the
+                                                                               ◦   π
+
+     pendulum is swinging upwards with an angular velocity θ̇ = 2.0 rad/s.
+                                                                                   6
+
+
+
+
+                                               10
+Detailed Resolution:     1. The kinetic energy is K = mL θ̇ . The virtual work  1        2 2
+
+done by the non-conservative drag force is δW = F · (Lδθ) = −c(Lθ̇) sgn(θ̇)Lδθ,
+                                                                                2
+                                                                                                              2
+
+meaning the generalized force is Q = −cL θ̇ sgn(θ̇). The potential energy is V (θ) =
+                                                                     drag
+                                              nc            3 2
+
+mgL(1 − cos θ). Applying Lagrange's equation:
+                                              θ
+
+
+
+          mL θ̈ + mgL sin θ = −cL θ̇ sgn(θ̇) =⇒ θ̈ = − sin θ −    θ̇ sgn(θ̇)
+                  2                           3 2     g        cL                                2
+                                                      L        m
+
+2. Plugging in the numerical entries with θ̇ > 0:
+                                       9.81             0.25 × 1.2
+                              θ̈ = −        sin(30◦ ) −            (2.0)2 (1)
+                                        1.2                0.5
+
+                  θ̈ = −8.175 × 0.5 − 0.6 × 4 = −4.0875 − 2.40 = −6.49                         rad/s     2
+
+
+     
+Problem 13: Two-Block Spring-Coupled System on an Incline
+
+Two blocks of masses m and m slide along a smooth ramp inclined at an angle α. Block
+1 (position x ) moves freely under gravity. Block 2 (position x ) is coupled to Block 1
+                              1           2
+
+
+via a linear spring of stiness k and unstretched length l . A constant non-conservative
+                  1                                                                  2
+
+
+force F drives Block 2 up the incline.
+                                                                        0
+         0
+
+
+Data Parameters: m = 3.0 kg, m = 2.0 kg, α = 30 , k = 150 N/m, l = 0.5 m,   ◦
+
+F = 40 N, and g = 9.81 m/s .
+                                  1                    2                                                          0
+                                      2
+ 0
+
+
+Questions:
+
+  1. Formulate the Lagrange equations of motion for both coordinates.
+  2. Find the explicit instantaneous numerical values of the accelerations ẍ and ẍ at
+     a state where x = 0.8 m and x = 1.5 m.
+                                                                                                              1           2
+                          1                        2
+
+
+Detailed Resolution: 1. The kinetic energy is fully uncoupled: K = m ẋ + m ẋ .                     1         2      1     2
+
+The potential energy from gravity and the spring is:                                                 2       1 1      2   2 2
+
+
+
+                                                               1
+                  V (x1 , x2 ) = −m1 gx1 sin α − m2 gx2 sin α + k(x2 − x1 − l0 )2
+                                                               2
+The generalized non-conservative forces are Q = 0 and Q = F . The Lagrange
+                                                                nc                  nc
+
+equations become:
+                                                                x1                  x2          0
+
+
+
+                  ∂V                                                     k
+     m1 ẍ1 = −       = m1 g sin α + k(x2 − x1 − l0 ) =⇒ ẍ1 = g sin α +    (x2 − x1 − l0 )
+                  ∂x1                                                    m1
+             ∂V                                                       k                 F0
+m2 ẍ2 = −       +F0 = m2 g sin α−k(x2 −x1 −l0 )+F0 =⇒ ẍ2 = g sin α−    (x2 −x1 −l0 )+
+             ∂x2                                                      m2                m2
+
+                                                           11
+2. Compute the current elongation parameter: ∆x = 1.5 − 0.8 − 0.5 = 0.2 m. Now solve
+for the independent accelerations directly:
+                                       (0.2) = 4.905 + 10.0 = 14.91 m/s
+                                ◦  150                                    2
+              ẍ = 9.81 sin(30 ) +
+              1
+                                   3.0
+
+       ẍ2 = 9.81 sin(30◦ ) −
+                                150
+                                2.0
+                                    (0.2) +
+                                            40
+                                            2.0
+                                                = 4.905 − 15.0 + 20.0 = 9.91   m/s
+                                                                                 2
+
+
+
+
+                                             12
+

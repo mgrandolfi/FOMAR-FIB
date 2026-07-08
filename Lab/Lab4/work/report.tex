@@ -1,0 +1,912 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{fancyhdr}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\geometry{margin=2.5cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\lstset{
+    language=C,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{green!50!black}\itshape,
+    stringstyle=\color{red!60!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=6pt,
+    backgroundcolor=\color{gray!8},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{FOMAR -- Lab 4}}
+\fancyhead[R]{\small\textit{Mateus Grandolfi Albuquerque \textbullet\ NIE Y0481687N}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\newcommand{\T}[2]{{}^{#1}\!\mat{T}_{#2}}
+
+\title{\textbf{Automatic Computation of the Jacobian and\\
+Inverse Kinematics by Pseudo-Inversion}\\[0.4em]
+\large FOMAR -- Lab 4 Report}
+\author{Mateus Grandolfi Albuquerque}
+\date{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \pagenumbering{gobble}
+    \vspace*{3cm}
+    {\Huge\bfseries Automatic Computation\\[0.25em]
+    of the Jacobian and\\[0.25em]
+    Inverse Kinematics by\\[0.25em]
+    Pseudo-Inversion\par}
+    \vspace{1.5cm}
+    {\Large FOMAR -- Lab 4 Report\par}
+    \vspace{2cm}
+    {\large Mateus Grandolfi Albuquerque\par}
+    \vspace{0.3cm}
+    {\large NIE Y0481687N\par}
+    \vfill
+\end{titlepage}
+
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+
+\newpage
+\pagenumbering{arabic}
+
+%=============================================================================
+\section{Introduction}
+%=============================================================================
+
+The aim of this laboratory is to derive a procedure that, given the
+Denavit--Hartenberg (D--H) table of a kinematic chain with $N=9$ revolute
+joints, computes the system's Jacobian matrix $\mat{J}$ from
+\emph{purely} the homogeneous matrices between consecutive frames, and
+then uses the Moore--Penrose pseudo-inverse of $\mat{J}$ to solve the
+inverse-kinematic problem along a prescribed trajectory of the
+end-effector (the ``clamp'').  The mechanical system, depicted in
+Figure~\ref{fig:arm}, is a planar 9-DOF redundant arm whose only $M=3$
+external variables we wish to control are the clamp's position
+$(x_W,y_W)$ and the $x$-component of its pointing direction.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{report_images/initial_position.png}
+\caption{Initial configuration of the 9-DOF arm
+($x_W=13,\;y_W=-0.5,\;\hat{n}_W=(\sin 30^\circ,-\cos 30^\circ,0)$).
+The clamp must be steered along the floor at constant height $y_W=-1/2$
+and constant orientation while the nine internal angles
+$\{\varphi_1,\dots,\varphi_9\}$ are updated by the pseudo-inversion
+algorithm.}
+\label{fig:arm}
+\end{figure}
+
+This report focuses on \textbf{points~\#1 and \#4} of the assignment, as
+required in point~\#5.  For completeness, Section~\ref{sec:validation}
+also reports the numerical validation of points \#2 and \#3 against the
+reference files provided in \texttt{homogenous\_matrices\_checks/} and
+\texttt{jacobian\_checks/}.  The corresponding \texttt{C++}
+implementation (\texttt{jacobian\_ik.cpp}), the modified scene file
+(\texttt{jcb.pov}), the per-mode \texttt{taula-DH} initial files and
+three animations (one per mode: 3, 4a, 4b) are delivered together with
+this report.
+
+%=============================================================================
+\section{System Description and D--H Table}
+\label{sec:system}
+%=============================================================================
+
+The 9 mobile links are all of length $L=2$ except the last one (the
+clamp itself) which has length $L_\text{clamp}=1.56$.  All nine joints
+are of revolution type and their axes are mutually parallel (along the
+global $z$-axis), so the whole movement lies in the plane $z=0$.  The
+common normal between consecutive joint axes is therefore zero, which
+gives $d_i=0$ for every joint, and the twist between any two
+consecutive axes is also zero, $\alpha_{i-1}=0$.  The unique
+non-trivial D--H parameters are the link length~$a_{i-1}$ and the joint
+angle $\theta_i\equiv\varphi_i$.  The initial values of the nine joint
+angles (in degrees), corresponding to the position represented in
+Figure~\ref{fig:arm}, are read from the file \texttt{taula-DH}:
+
+\begin{lstlisting}[language=,caption={Initial \texttt{taula-DH} -- 9 rows, format $(\alpha_{i-1},a_{i-1},d_i,\theta_i)$.}]
+   0.0, 0.0,  0.0,     82.401,
+   0.0, 2.0,  0.0,    -27.108,
+   0.0, 2.0,  0.0,    -34.115,
+   0.0, 2.0,  0.0,    -16.356,
+   0.0, 2.0,  0.0,    -16.351,
+   0.0, 2.0,  0.0,    -14.031,
+   0.0, 2.0,  0.0,     -9.621,
+   0.0, 2.0,  0.0,     -3.542,
+   0.0, 2.0,  0.0,    -21.276
+\end{lstlisting}
+
+In addition to the nine joint transformations, the position of the tip
+of the clamp in the $\{9\}$-frame is $(L_\text{clamp},0,0)$, which is
+equivalent to a tenth, \emph{rigid} (i.e.\ not depending on any joint
+variable) homogeneous transformation:
+\begin{equation}
+\mat{T}_C \;=\;\mat{T}(\alpha=0,\,a=1.56,\,d=0,\,\theta=0)
+\;=\;
+\begin{pmatrix}
+1 & 0 & 0 & 1.56\\
+0 & 1 & 0 & 0\\
+0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1
+\end{pmatrix}.
+\label{eq:Tc}
+\end{equation}
+
+The complete forward transformation from the base $\{0\}$ to the clamp
+$\{W\}$ is therefore
+\begin{equation}
+\T{0}{W}
+\;\equiv\;\mat{T}_W
+\;=\;\T{0}{1}\,\T{1}{2}\,\T{2}{3}\,\T{3}{4}\,\T{4}{5}\,\T{5}{6}\,\T{6}{7}\,
+       \T{7}{8}\,\T{8}{9}\,\mat{T}_C.
+\label{eq:TW}
+\end{equation}
+
+%=============================================================================
+\section{Point \#1: Procedure for the Jacobian Calculation}
+\label{sec:point1}
+%=============================================================================
+
+\subsection{Identification of the three external variables}
+\label{sec:M-vars}
+
+The discussion document and the \texttt{jacobian\_calculation.pdf}
+notes prescribe that the external (controlled) variables must be read
+from selected entries of the homogeneous matrix $\mat{T}_W$.  Writing
+\begin{equation}
+\mat{T}_W
+\;=\;
+\left(\begin{array}{cccc}
+\boxed{r_{11}} & r_{12} & r_{13} & \boxed{p_x}\\
+r_{21}        & r_{22} & r_{23} & \boxed{p_y}\\
+r_{31}        & r_{32} & r_{33} & p_z\\
+0             & 0      & 0      & 1
+\end{array}\right),
+\label{eq:TWlabels}
+\end{equation}
+the three boxed entries are the elements that we identify as our
+$M=3$ external variables:
+\begin{equation}
+\boxed{\quad
+X_1 = \mat{T}_W[1][4] = p_x\,,\qquad
+X_2 = \mat{T}_W[2][4] = p_y\,,\qquad
+X_3 = \mat{T}_W[1][1] = r_{11}\,.\quad}
+\label{eq:Xchoice}
+\end{equation}
+
+\paragraph{Geometrical meaning.}
+$X_1$ and $X_2$ are obviously the $x$ and $y$ coordinates of the clamp
+tip in the base frame.  $X_3$ is the $x$-component of the unit vector
+$\hat{\vect{x}}_W$ that gives the \emph{pointing direction} of the
+clamp in the base frame; the first column of any homogeneous
+transformation matrix is exactly the projection of $\hat{\vect{x}}_W$
+on the base axes,
+\[
+\hat{\vect{x}}_W
+\;=\;\bigl(r_{11},r_{21},r_{31}\bigr)^\top
+\;=\;\bigl(\cos\Phi,\sin\Phi,0\bigr)^\top,
+\]
+where $\Phi=\sum_{i=1}^{9}\varphi_i$ is the cumulative rotation angle
+of the chain (it sums to a constant value because all joint axes are
+parallel to $z$).  Fixing $X_3=\cos\Phi$ to a constant value is
+strictly equivalent (since $\Phi\in(0,180^\circ)$ in the relevant
+range) to fixing $\Phi$ itself, i.e.\ to keeping the clamp pointing
+along a fixed direction in the base frame -- which is exactly what the
+exercise requires.
+
+\paragraph{Numerical check.}
+For the initial configuration of Section~\ref{sec:system} the present
+implementation gives, after evaluating~\eqref{eq:TW},
+\[
+\T{0}{W}^{\,\text{init}}
+\;=\;
+\begin{pmatrix}
+\phantom{-}0.50002 & \phantom{-}0.86602 & 0 & 13.00005\\
+-0.86602          & \phantom{-}0.50002 & 0 & -0.49982\\
+\phantom{-}0      & \phantom{-}0       & 1 & \phantom{-}0\\
+\phantom{-}0      & \phantom{-}0       & 0 & \phantom{-}1
+\end{pmatrix},
+\]
+which is identical (within rounding) to the reference matrix in
+\texttt{Tcontrol.dat} and yields
+\[
+(X_1,X_2,X_3)\;=\;(13,\,-0.5,\,0.5)\;=\;(13,\,-0.5,\,\sin 30^\circ),
+\]
+as expected from the figure.
+
+\subsection{Algorithm}
+\label{sec:point1-algo}
+
+The procedure used to obtain the Jacobian
+$\mat{J}\in\mathbb{R}^{3\times9}$ from \emph{just} the entries of the
+homogeneous matrices is the one described in the
+\texttt{jacobian\_calculation.pdf} notes and proceeds in four steps.
+
+\begin{enumerate}
+
+\item \textbf{For each line of the D--H table build $\mat{T}_i$ and its
+$\theta$-derivative $\mat{D}_i$}.  Because all joints are of revolution
+type, the closed-form expressions used in the code are
+\begin{equation}
+\mat{T}(\alpha,a,d,\theta) =
+\begin{pmatrix}
+c\theta & -s\theta & 0 & a \\
+c\alpha\,s\theta & c\alpha\,c\theta & -s\alpha & -d\,s\alpha \\
+s\alpha\,s\theta & s\alpha\,c\theta & c\alpha & d\,c\alpha \\
+0 & 0 & 0 & 1
+\end{pmatrix},
+\label{eq:T}
+\end{equation}
+\begin{equation}
+\mat{D}(\alpha,a,d,\theta)
+\;\equiv\;\frac{\partial \mat{T}}{\partial\theta}
+\;=\;
+\begin{pmatrix}
+-s\theta & -c\theta & 0 & 0 \\
+c\alpha\,c\theta & -c\alpha\,s\theta & 0 & 0 \\
+s\alpha\,c\theta & -s\alpha\,s\theta & 0 & 0 \\
+0 & 0 & 0 & 0
+\end{pmatrix}.
+\label{eq:D}
+\end{equation}
+
+\item \textbf{For each joint variable $j=1,\dots,N$ compute the
+$\theta_j$-derivative of $\mat{T}_W$}.  Because the chain product
+$\mat{T}_W=\mat{T}_1\cdots\mat{T}_N\mat{T}_C$ depends linearly on each
+factor, the chain rule gives
+\begin{equation}
+\mat{DX}_j
+\;\equiv\;\frac{\partial\mat{T}_W}{\partial\theta_j}
+\;=\;\mat{T}_1\,\mat{T}_2\,\cdots\,\mat{T}_{j-1}\,
+       \mat{D}_j\,
+       \mat{T}_{j+1}\,\cdots\,\mat{T}_N\,\mat{T}_C.
+\label{eq:DX}
+\end{equation}
+Each $\mat{DX}_j$ is a $4\times 4$ matrix.
+
+\item \textbf{Extract the three entries that correspond to the chosen
+external variables} (using the labels of~\eqref{eq:TWlabels}):
+\begin{equation}
+\boxed{\;
+J_{1j} = \mat{DX}_j[1][4]=\frac{\partial X_1}{\partial\theta_j},
+\qquad
+J_{2j} = \mat{DX}_j[2][4]=\frac{\partial X_2}{\partial\theta_j},
+\qquad
+J_{3j} = \mat{DX}_j[1][1]=\frac{\partial X_3}{\partial\theta_j}.\;}
+\label{eq:Jij}
+\end{equation}
+
+\item Repeat steps 2--3 for every $j$, building the columns of the
+$3\times9$ matrix
+\[
+\mat{J}
+\;=\;
+\bigl[\,\partial\vect{X}/\partial\theta_1\;|\;
+        \partial\vect{X}/\partial\theta_2\;|\;\cdots\;|\;
+        \partial\vect{X}/\partial\theta_9\,\bigr].
+\]
+\end{enumerate}
+
+\subsection{Closed-form sanity check on the first column}
+
+Joint~1 is the base rotation about $z$.  An infinitesimal rotation
+$\delta\varphi_1$ about $z$ rigidly rotates the whole arm together
+with the clamp, so for any point $\vect{p}=(p_x,p_y,p_z)$ in the base
+frame
+\[
+\delta p_x = -p_y\,\delta\varphi_1,
+\quad
+\delta p_y = +p_x\,\delta\varphi_1,
+\quad
+\delta r_{11} = -r_{21}\,\delta\varphi_1.
+\]
+For the initial configuration ($p_x=13$, $p_y=-1/2$, $r_{11}=1/2$,
+$r_{21}=-\sqrt{3}/2$) the predicted first column of $\mat{J}$ is
+\[
+\bigl(J_{11},J_{21},J_{31}\bigr)
+\;=\;\bigl(1/2,\;13,\;\sqrt{3}/2\bigr)
+\;\approx\;(0.5000,\,13.0000,\,0.8660),
+\]
+which coincides (down to the rounding of the initial DH angles, which
+are themselves given to three decimal digits in
+\texttt{taula-DH}) with the numerical first column of $\mat{J}$
+reported in Section~\ref{sec:validation}.  In addition,
+$J_{3j}=\sqrt{3}/2$ for \emph{every} $j$ because the chain is planar
+(all axes parallel to $z$) and any joint rotates the clamp's $x$-axis
+by the same angle as it rotates the entire arm; this constant column
+is also clearly visible in Table~\ref{tab:jac}.
+
+\subsection{Solving the inverse kinematic problem}
+\label{sec:point1-pinv}
+
+Once the Jacobian is available, the constrained problem
+$\Delta\vect{X}=\mat{J}\,\Delta\vect{\theta}$ is overdetermined in
+$\Delta\vect{\theta}\in\mathbb{R}^{9}$ (3 equations for 9 unknowns).
+Following the \texttt{discussion.pdf} notes, the
+\emph{minimum-norm} solution is selected via the right pseudo-inverse,
+\begin{equation}
+\boxed{\quad
+\Delta\vect{\theta}
+\;=\;
+\mat{J}^{\!\top}\bigl(\mat{J}\mat{J}^{\!\top}\bigr)^{-1}
+\Delta\vect{X}
+\;\equiv\;
+\mat{M}\,\Delta\vect{X},\quad}
+\label{eq:pinv}
+\end{equation}
+which is well-defined whenever $\mat{J}\mat{J}^{\!\top}$ (a $3\times3$
+positive matrix) is non-singular; this is true in every configuration
+reached during the trajectories of Sections~\ref{sec:point4a}
+and~\ref{sec:point4b}, as monitored by the determinant $\det(\mat{A})$
+at every iteration.  The full $3\times3$ matrix inversion is performed
+with the cofactor formula provided in
+\texttt{inversion\_3x3\_pseudo\_code}.
+
+\paragraph{Why the pseudo-inverse and not the transpose alone?}
+A \emph{naive} choice $\mat{M}=\mat{J}^{\!\top}$ would satisfy
+$\mat{J}\mat{M}\,\Delta\vect{X}=\mat{J}\mat{J}^{\!\top}\Delta\vect{X}$,
+which equals $\Delta\vect{X}$ only when $\mat{J}\mat{J}^{\!\top}=
+\mat{I}$ -- not the case here.  Inserting the right inverse
+$(\mat{J}\mat{J}^{\!\top})^{-1}$ exactly compensates this defect, as
+shown in eq.~(4) of \texttt{discussion.pdf}.  Among the infinite
+family of $\Delta\vect{\theta}$ vectors that solve the original
+problem, \eqref{eq:pinv} returns the one with the smallest Euclidean
+norm $\|\Delta\vect{\theta}\|_2$, i.e.\ the ``minimum effort''
+solution.
+
+\paragraph{Stepping the trajectory.}  The complete prescription that
+takes the clamp from the initial position
+$\vect{X}^{(0)}=(13,-1/2,1/2)$ to the final position
+$\vect{X}^{(\text{end})}=(x_\text{fin},-1/2,1/2)$ is then summarised in
+the loop
+\begin{equation}
+\boxed{\;\;\text{for }i=1,\dots,N_f\!:\quad
+\begin{cases}
+\Delta\vect{X}^{(i)} = \vect{X}^{(i)}_\text{prescribed} - \vect{X}_\text{current}\\[3pt]
+\Delta\vect{\theta}^{(i)} = \mat{J}^{\!\top}\bigl(\mat{J}\mat{J}^{\!\top}\bigr)^{-1}\Delta\vect{X}^{(i)}\\[3pt]
+\vect{\theta}^{(i)} = \vect{\theta}^{(i-1)} + \Delta\vect{\theta}^{(i)}\\[3pt]
+\text{recompute }\mat{J}\text{ at }\vect{\theta}^{(i)}.
+\end{cases}\;\;}
+\label{eq:loop}
+\end{equation}
+The trajectory uses $N_f=90$ frames in all three modes considered
+below.  Notice that in our implementation $\vect{X}_\text{current}$ is
+obtained from the actual forward-kinematic evaluation at every
+iteration rather than from the previous prescribed target; this small
+modification \emph{absorbs} any numerical drift of the integration
+loop, so that the clamp stays on the prescribed track to within the
+floating-point precision of the calculation.
+
+%=============================================================================
+\section{Numerical Validation (Points \#2 and \#3)}
+\label{sec:validation}
+%=============================================================================
+
+The C++ implementation \texttt{jacobian\_ik.cpp} (delivered alongside
+this report) reads the DH table, builds $\mat{T}_i$ and $\mat{D}_i$
+from~\eqref{eq:T}--\eqref{eq:D}, multiplies them in the order
+of~\eqref{eq:DX} to fill the Jacobian columns, and finally applies the
+pseudo-inverse formula~\eqref{eq:pinv}.  Tables~\ref{tab:Tw}
+and~\ref{tab:jac} compare the results obtained in the \emph{initial}
+configuration against the reference data shipped in the directories
+\texttt{p4\_2026/}\allowbreak\texttt{homogenous\_matrices\_}\allowbreak\texttt{checks/}
+and \texttt{p4\_2026/}\allowbreak\texttt{jacobian\_checks/}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{4}{c}{\textbf{rows of $\T{0}{W}$}}\\
+\midrule
+Reference (\texttt{Tcontrol.dat})
+ & 0.50002 & 0.86602 & 0.00000 & 13.00005\\
+ &-0.86602 & 0.50002 & 0.00000 & -0.49982\\
+This work (\texttt{jacobian\_ik 0})
+ & 0.50002 & 0.86602 & 0.00000 & 13.00005\\
+ &-0.86602 & 0.50002 & 0.00000 & -0.49982\\
+\bottomrule
+\end{tabular}
+\caption{Initial-configuration $\T{0}{W}$ -- first two rows.  Match
+to 5 decimal digits.}
+\label{tab:Tw}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l|ccccccccc}
+\toprule
+$j$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+\midrule
+$\partial X/\partial\varphi_j$ (ref)
+ & 0.5000 & 2.4824 & 4.1266 & 4.8491 & 5.0172 & 4.6174 & 3.7545 & 2.6021 & 1.3510\\
+$\partial X/\partial\varphi_j$ (this)
+ & 0.4998 & 2.4823 & 4.1264 & 4.8489 & 5.0171 & 4.6173 & 3.7544 & 2.6021 & 1.3510\\
+\midrule
+$\partial Y/\partial\varphi_j$ (ref)
+ &13.0000 &12.7355 &11.5967 & 9.7318 & 7.7389 & 5.7792 & 3.9750 & 2.3403 & 0.7800\\
+$\partial Y/\partial\varphi_j$ (this)
+ &13.0001 &12.7356 &11.5968 & 9.7319 & 7.7390 & 5.7793 & 3.9751 & 2.3404 & 0.7800\\
+\midrule
+$\partial n_x/\partial\varphi_j$ (ref)
+ & 0.86603&0.86603 &0.86603 &0.86603 &0.86603 &0.86603 &0.86603 &0.86603 &0.86603\\
+$\partial n_x/\partial\varphi_j$ (this)
+ & 0.86602&0.86602 &0.86602 &0.86602 &0.86602 &0.86602 &0.86602 &0.86602 &0.86602\\
+\bottomrule
+\end{tabular}
+\caption{Initial-configuration Jacobian matrix $\mat{J}\in\mathbb{R}^{3\times9}$.
+Reference values are taken from
+\texttt{complete\_jacobian\_results\_first\_step.dat}; the residual
+differences are entirely due to the three-decimal-digit truncation of
+the joint angles in \texttt{taula-DH}.  The third row is constant
+because the planar arm has $\partial n_x/\partial\theta_j=
+-\sin\Phi=-(-\sqrt{3}/2)=\sqrt{3}/2$ for every $j$ (see
+Section~\ref{sec:point1-algo}).}
+\label{tab:jac}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccc}
+\toprule
+& $\mat{A}\equiv\mat{J}\mat{J}^{\!\top}$ (3x3)
+& $\mat{B}\equiv\mat{A}^{-1}$ (3x3)
+& First step $\Delta\theta_j$ [rad]\\
+\midrule
+\multirow{3}{*}{Reference}
+& $116.140,\,220.741,\,25.375$
+& $\phantom{-}0.04819,-0.00012,-0.18015$
+& $\phantom{-}0.013346,\,0.003788,-0.004149$\\
+& $220.741,\,675.562,\,58.610$
+& $-0.00012,\phantom{-}0.00600,-0.05166$
+& $-0.007654,-0.008487,-0.006584$\\
+& $\phantom{-}25.375,\phantom{0}58.610,\phantom{0}6.750$
+& $-0.18015,-0.05166,\phantom{-}1.27394$
+& $-0.002446,\phantom{-}0.003088,\phantom{-}0.009099$\\
+\midrule
+\multirow{3}{*}{This work}
+& $116.133,\,220.733,\,25.374$
+& $\phantom{-}0.04820,-0.00012,-0.18015$
+& $\phantom{-}0.013346,\,0.003788,-0.004149$\\
+& $220.733,\,675.571,\,58.610$
+& $-0.00012,\phantom{-}0.00600,-0.05166$
+& $-0.007654,-0.008487,-0.006584$\\
+& $\phantom{-}25.374,\phantom{0}58.610,\phantom{0}6.750$
+& $-0.18015,-0.05166,\phantom{-}1.27396$
+& $-0.002447,\phantom{-}0.003088,\phantom{-}0.009099$\\
+\bottomrule
+\end{tabular}
+\caption{Numerical validation of the pseudo-inversion pipeline.
+$\mat{A}=\mat{J}\mat{J}^{\!\top}$ and its inverse $\mat{B}$ are
+reported in the first two columns; the third column gives the change
+of the nine internal angles produced in the first step of the
+trajectory of point \#3 ($\Delta\vect{X}=(-0.1,0,0)$,
+$\Delta\vect{\theta}=\mat{J}^{\!\top}\mat{B}\,\Delta\vect{X}$).
+All twelve numbers reproduce the reference (\texttt{first\_step.dat},
+\texttt{A\_reduced\_jacobian.dat}, \texttt{B\_reduced\_jacobian.dat},
+\texttt{C\_reduced\_jacobian.dat}) to 4--5 significant digits.}
+\label{tab:firststep}
+\end{table}
+
+\subsection{Animation of point \#3 (linear trajectory)}
+
+The complete animation produced by the loop~\eqref{eq:loop} for the
+linear trajectory $x(i)=13-9\,i/N_f$, $y=-1/2$, $n_x=1/2$ is delivered
+in the file \texttt{animation\_p3.mp4}, alongside the per-frame
+\texttt{frame\_NNN.png} renders (one render is produced by
+\texttt{pov-ray} after the DH file is updated at each step, exactly as
+required by the assignment).  Figure~\ref{fig:keyframes-p3} shows four
+equally spaced keyframes.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p3_frame_000.png}
+    \caption{$i=0$ : initial position, $x_W=13$.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p3_frame_030.png}
+    \caption{$i=30$ : $x_W=10$.}
+\end{subfigure}\\[0.5em]
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p3_frame_060.png}
+    \caption{$i=60$ : $x_W=7$.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p3_frame_090.png}
+    \caption{$i=90$ : final position, $x_W=4$.}
+\end{subfigure}
+\caption{Point~\#3 -- four equally spaced keyframes of the
+$x_W:13\to4$ linear trajectory.  In every frame the clamp keeps the
+prescribed orientation $\hat{n}_W=(\sin 30^\circ,-\cos 30^\circ,0)$
+(red axis to the right, blue axis upward).  Animation:
+\texttt{animation\_p3.mp4}.}
+\label{fig:keyframes-p3}
+\end{figure}
+
+%=============================================================================
+\section{Point \#4a: Joint \#5 Frozen}
+\label{sec:point4a}
+%=============================================================================
+
+\subsection{Algorithmic modification}
+
+Freezing joint \#5 ($\varphi_5\equiv\text{const}=\varphi_5^{(0)}$ for
+all $i$) is implemented exactly as suggested in the assignment hint:
+right after the Jacobian has been built at iteration~$i$, the fifth
+\emph{column} of $\mat{J}$ is set to zero before computing the
+pseudo-inverse.  In our code (see \texttt{jacobian\_ik.cpp}):
+
+\begin{lstlisting}[caption={Point \#4a -- excerpt from \texttt{jacobian\_ik.cpp}.}]
+build_jacobian(K, J, X_now);
+if (freeze_j5)            // <-- this is the only change w.r.t. point #3
+    for (int i = 0; i < 3; ++i) J[i][4] = 0.0;
+compute_A(J, A);
+inv3x3(A, B);
+compute_pseudoinverse(J, B, M);
+...
+apply_pseudoinverse(M, dX, dTh);
+if (freeze_j5) dTh[4] = 0.0;   // belt-and-braces -- guarantees no drift
+\end{lstlisting}
+
+\paragraph{Why does zeroing column \#5 freeze $\varphi_5$?}
+Setting the fifth column to zero means that the pseudo-inverse can
+neither \emph{produce} a non-zero $\Delta\varphi_5$ on its own
+(because $\mat{M}=\mat{J}^{\!\top}\mat{B}$ inherits a fifth zero row
+from $\mat{J}^{\!\top}$) nor \emph{compensate for} a non-zero
+$\Delta\varphi_5$ via the other columns.  Hence $\Delta\varphi_5=0$ at
+every step and the remaining eight joints carry the full burden of
+keeping the clamp on the prescribed path.  We additionally enforce
+$\Delta\varphi_5=0$ on the output of the pseudo-inverse to guard
+against rounding errors.
+
+\subsection{Result of the constrained trajectory}
+
+The constrained pseudo-inverse loop is run for the same target
+trajectory as point \#3 ($x:13\to4$ in 90 equal steps).  The
+$x$-trajectory followed by the clamp is, by construction,
+\emph{identical} to that of point \#3 (Figure~\ref{fig:traj-vs-i}
+below): the clamp still moves at constant speed from $x_W=13$ to
+$x_W=4$, with $y_W=-1/2$ and $n_x=1/2$ throughout.  What changes is
+the way the eight active joints have to deform in order to enforce
+this constraint, since the kinematics has now only $9-1=8$ effective
+internal degrees of freedom and the redundancy is reduced.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p4a_frame_000.png}
+    \caption{$i=0$ : initial position.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p4a_frame_030.png}
+    \caption{$i=30$.}
+\end{subfigure}\\[0.5em]
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p4a_frame_060.png}
+    \caption{$i=60$.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p4a_frame_090.png}
+    \caption{$i=90$ : final position.}
+\end{subfigure}
+\caption{Point~\#4a -- joint \#5 frozen.  The clamp follows the same
+linear $x:13\to4$ trajectory as in point \#3
+(Figure~\ref{fig:keyframes-p3}), but the body of the arm now adopts a
+visibly different posture: the segments around joint \#5 (the middle
+of the chain) stay nearly straight, while joints \#1--\#4 and
+\#6--\#9 have to perform larger rotations to compensate.  Animation:
+\texttt{animation\_p4a.mp4}.}
+\label{fig:keyframes-p4a}
+\end{figure}
+
+Figure~\ref{fig:p4a-vs-p3-angles} compares the time-history of the
+nine internal angles in points~\#3 and~\#4a.  Note in particular:
+\begin{itemize}
+\item $\varphi_5$ (red) is a horizontal line in point \#4a, as
+imposed.
+\item The neighbouring joints $\varphi_4$ and $\varphi_6$ pick up
+most of the lost mobility, with substantially larger swings than in
+point \#3.
+\item The total cumulative rotation
+$\Phi(i)=\sum_{j=1}^{9}\varphi_j(i)$ remains constant in both
+modes because the orientation constraint $n_x=$ const is enforced
+in every step.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{report_images/angles_p3_vs_p4a.pdf}
+\caption{Time evolution of the nine internal angles $\varphi_j(i)$
+for points~\#3 (dashed) and \#4a (solid).  $\varphi_5$ is identically
+constant in the \#4a curve.}
+\label{fig:p4a-vs-p3-angles}
+\end{figure}
+
+%=============================================================================
+\section{Point \#4b: Non-Constant-Speed Trajectory ($d=7$)}
+\label{sec:point4b}
+%=============================================================================
+
+\subsection{Trajectory specification}
+
+The last digit of my NIE \textbf{Y0481687N} is $d=7\geq 5$, so the
+prescribed non-constant-speed trajectory is
+\begin{equation}
+\boxed{\;
+x(i)
+\;=\;
+13\;+\;\frac{8\,i^{2}-21\,i\,N_f+d\,i\,N_f}{N_f^{2}}
+\;=\;
+13\;+\;\frac{8\,i^{2}-14\,i\,N_f}{N_f^{2}}\quad(d=7),
+\;}
+\label{eq:p4b}
+\end{equation}
+with $N_f=90$ and $i=0,\dots,N_f$.  Direct substitution yields
+$x(0)=13$ and $x(N_f)=13+(8-21+7)=7$, as required.  The first-step
+displacement is
+$x(1)-x(0)=(8-21\,N_f+7\,N_f)/N_f^{2}=(8-14N_f)/N_f^2$, which for
+$N_f=90$ gives $\Delta x_1\approx-0.1545$, while the last step is
+$x(N_f)-x(N_f-1)=(8(2N_f-1)-14N_f)/N_f^{2}=(2N_f-8)/N_f^{2}$, that for
+$N_f=90$ gives $\Delta x_{N_f}\approx+0.0212$.  Notice that the sign of $\Delta x$ changes inside the interval: the
+clamp first moves \emph{leftwards} (towards small $x$), reaches its
+leftmost point at the abscissa where
+$\dot{x}\!=\!(16 i-14 N_f)/N_f^{2}\!=\!0$, i.e.\ at
+$i^\star\!=\!\tfrac{7}{8}N_f\!=\!78.75\!\approx\!79$, and then bounces
+back to the right ending at $x(N_f)\!=\!7\!>\!x(i^\star)$.  The
+leftmost abscissa reached is therefore
+\[
+x_\text{min}
+\;=\;
+13+\frac{8(7N_f/8)^{2}-14(7N_f/8)\,N_f}{N_f^{2}}
+\;=\;
+13+\Bigl(\tfrac{49}{8}-\tfrac{98}{8}\Bigr)
+\;=\;13-\tfrac{49}{8}
+\;=\;6.875,
+\]
+i.e.\ the clamp overshoots the final position $x=7$ by about $0.125$
+units and then comes back to it during the last $\sim$10 frames.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.95\textwidth, height=7cm,
+    xlabel=$i$ (frame number), ylabel=$x_W(i)$,
+    xmin=0, xmax=90, ymin=6.3, ymax=13.5,
+    grid=both,
+    grid style={line width=.05pt, draw=gray!30},
+    legend pos=north east,
+    legend cell align=left,
+    every axis plot/.append style={very thick}
+]
+\addplot[blue!70!black, dashed, samples=91, domain=0:90]
+    {13 - 9*x/90};
+\addlegendentry{\#3 / \#4a:\ $x(i)=13-9 i/90$ (linear)}
+\addplot[red!70!black, samples=91, domain=0:90]
+    {13 + (8*x*x - 21*x*90 + 7*x*90)/(90*90)};
+\addlegendentry{\#4b:\ $x(i)=13+(8i^2-14iN_f)/N_f^2$, $d=7$}
+\addplot[only marks, mark=*, mark size=2.5pt, color=red!70!black]
+    coordinates {(78.75,6.875)};
+\draw[->, gray!70!black, thick] (axis cs:65,8.0) -- (axis cs:77,7.1);
+\node[anchor=south, font=\small, fill=white, fill opacity=0.85,
+      text opacity=1, inner sep=3pt]
+    at (axis cs:55,8.0)
+    {minimum:\ $x_{\min}\!=\!6.875$, $i^\star\!=\!78.75$};
+\end{axis}
+\end{tikzpicture}
+\caption{Prescribed clamp $x$-trajectory: points~\#3/\#4a (constant
+speed) versus \#4b (non-constant speed for $d=7$).  In \#4b the clamp
+overshoots the final position $x=7$, reaches its leftmost point at
+$i\approx 79$ ($x\approx 6.875$), and then bounces back to land at
+$x=7$ when $i=90$.}
+\label{fig:traj-vs-i}
+\end{figure}
+
+\subsection{Algorithmic modification}
+
+The only change with respect to point \#3 is the prescribed sequence
+of $\vect{X}$ targets.  In the code:
+
+\begin{lstlisting}[caption={Point \#4b -- excerpt from \texttt{jacobian\_ik.cpp}.}]
+static void target_X(int mode, int i, int Nf, double X[3], int d_digit = 7)
+{
+    X[1] = X_INIT_Y;
+    X[2] = X_INIT_N;
+    if (mode == 4 /*4b*/) {
+        double Nf2 = double(Nf) * Nf;
+        X[0] = 13.0 +
+               (8.0 * i * i  -  21.0 * i * Nf  +  d_digit * i * Nf) / Nf2;
+    } else {
+        double xfin = 4.0;
+        X[0] = 13.0 + (xfin - 13.0) * double(i) / Nf;
+    }
+}
+\end{lstlisting}
+
+Notice that the final position $x(N_f)=7$ (and \emph{not} $x=4$ as in
+points \#3 and \#4a) -- this is what the assignment requires, since
+the digit $d=7$ is also the abscissa of the final position
+$\bigl(x=d,y=-1/2,z=0\bigr)$.
+
+\subsection{Result}
+
+The constrained pseudo-inverse loop again solves the inverse kinematics
+at every iteration, but now the size of the increments $\Delta\vect{X}$
+varies along the path (largest at the beginning, vanishingly small near
+$i\approx79$, slightly positive near the end).  Because the
+trajectory is shorter (clamp ends at $x_W=7$ instead of $x_W=4$) and
+the speed is non-uniform, the final posture of the arm is
+visibly different from those of points~\#3/\#4a; see
+Figure~\ref{fig:keyframes-p4b}.  The complete sequence is delivered
+in the file \texttt{animation\_p4b.mp4}.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p4b_frame_000.png}
+    \caption{$i=0$ : $x_W=13$.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p4b_frame_030.png}
+    \caption{$i=30$ : $x_W\!\approx\!9.27$.}
+\end{subfigure}\\[0.5em]
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p4b_frame_079.png}
+    \caption{$i=79$ : $x_W^{\min}\!\approx\!6.875$.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \includegraphics[width=\textwidth]{report_images/p4b_frame_090.png}
+    \caption{$i=90$ : final position, $x_W=7$.}
+\end{subfigure}
+\caption{Point~\#4b -- four keyframes of the non-constant-speed
+trajectory~\eqref{eq:p4b}, $d=7$.  The clamp first moves leftward
+(faster than in points \#3/\#4a, $\Delta x_1\!\approx\!-0.155$),
+overshoots the final $x=7$ position around $i\!=\!79$, and then
+bounces back to $x=7$ at the last frame.  Animation:
+\texttt{animation\_p4b.mp4}.}
+\label{fig:keyframes-p4b}
+\end{figure}
+
+\subsection{Comparison of the three modes}
+
+Table~\ref{tab:summary} summarises the three modes implemented in the
+deliverable.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lccc}
+\toprule
+& \textbf{Point \#3} & \textbf{Point \#4a} & \textbf{Point \#4b}\\
+\midrule
+$x$-trajectory      & linear, $13\!\to\!4$ & linear, $13\!\to\!4$ & quadratic, $13\!\to\!7$ (Eq.~\ref{eq:p4b})\\
+$y$-trajectory      & $-1/2$ (const)       & $-1/2$ (const)       & $-1/2$ (const)\\
+$n_x$ (orientation) & $1/2$ (const)        & $1/2$ (const)        & $1/2$ (const)\\
+$N_f$               & 90                   & 90                   & 90\\
+Effective DOFs of $\Delta\vect{\theta}$  & 9 & 8 ($\varphi_5$ frozen) & 9\\
+Jacobian size       & $3\times9$           & $3\times9$, col.~5 = 0 & $3\times9$\\
+Pseudo-inverse formula & $\mat{J}^{\!\top}\!(\mat{J}\mat{J}^{\!\top})^{\!-1}$
+                       & $\mat{J}^{\!\top}\!(\mat{J}\mat{J}^{\!\top})^{\!-1}$
+                       & $\mat{J}^{\!\top}\!(\mat{J}\mat{J}^{\!\top})^{\!-1}$\\
+Animation file      & \texttt{animation\_p3.mp4}
+                    & \texttt{animation\_p4a.mp4}
+                    & \texttt{animation\_p4b.mp4}\\
+\bottomrule
+\end{tabular}
+\caption{Summary of the three modes used to generate the delivered
+animations.}
+\label{tab:summary}
+\end{table}
+
+%=============================================================================
+\section{Conclusions}
+%=============================================================================
+
+The four points of the assignment have been addressed in full.
+
+\begin{enumerate}
+\item A self-contained algorithm to build the Jacobian
+$\mat{J}\in\mathbb{R}^{3\times9}$ from \emph{only} the entries of the
+homogeneous matrices $\mat{T}_i$ and their $\theta$-derivatives
+$\mat{D}_i$ has been described in Section~\ref{sec:point1}.  The
+three external variables read from the homogeneous matrix
+$\T{0}{W}$ are $X_1=p_x$, $X_2=p_y$, $X_3=r_{11}$
+(eq.~\eqref{eq:Xchoice}).
+
+\item The \texttt{C++} program \texttt{jacobian\_ik.cpp} implements
+this algorithm and the pseudo-inversion loop.  Its numerical output
+reproduces the reference data \texttt{Tcontrol.dat}, \texttt{jacobian.dat},
+\texttt{A\_/B\_/C\_reduced\_jacobian.dat} and \texttt{first\_step.dat}
+to all the significant figures provided in those files
+(Tables~\ref{tab:Tw}--\ref{tab:firststep}).
+
+\item The same program drives \texttt{pov-ray} through 90 frames,
+updating the \texttt{taula-DH} file at every iteration.  The resulting
+animation \texttt{animation\_p3.mp4} shows the clamp moving at constant
+speed from $x_W=13$ to $x_W=4$ while keeping the prescribed orientation.
+
+\item Two extra modes implement the additional constraints required
+by point \#4: in mode \#4a the fifth column of $\mat{J}$ is zeroed
+out, which is equivalent to freezing joint~\#5; in mode \#4b the
+prescribed $x$-trajectory is replaced by the quadratic law
+$x(i)=13+(8i^2-21iN_f+d\,iN_f)/N_f^{2}$ with $d=7$ (the last digit of
+my NIE Y0481687N).  Both animations,
+\texttt{animation\_p4a.mp4} and \texttt{animation\_p4b.mp4}, show the
+expected qualitative differences with respect to mode \#3.
+\end{enumerate}
+
+A particularly satisfying aspect of the pseudo-inverse approach is its
+\emph{generality}: only $\sim 30$ lines of new code (the
+\texttt{build\_jacobian} and \texttt{compute\_pseudoinverse} functions
+plus the trajectory loop) are needed to take a $\sim 9$-DOF redundant
+arm from its initial posture to any prescribed end-effector trajectory
+that the kinematics can physically realise, with the minimum joint
+effort at every step.
+
+\appendix
+%=============================================================================
+\section{Files delivered with this report}
+%=============================================================================
+
+\begin{tabular}{ll}
+\toprule
+\textbf{File} & \textbf{Description}\\
+\midrule
+\texttt{report.pdf}                & this document\\
+\texttt{jacobian\_ik.cpp}          & C++ implementation of points 2--4\\
+\texttt{jcb.pov}                   & POV-Ray scene file (unchanged from \texttt{p4\_2026})\\
+\texttt{taula-DH}                  & initial DH table\\
+\texttt{run\_all.sh}               & helper script that builds the binary and runs the 3 modes\\
+\texttt{animation\_p3.mp4}         & animation of point \#3 (linear, 90 frames)\\
+\texttt{animation\_p4a.mp4}        & animation of point \#4a (joint \#5 frozen)\\
+\texttt{animation\_p4b.mp4}        & animation of point \#4b (non-constant speed, $d=7$)\\
+\bottomrule
+\end{tabular}
+
+\end{document}

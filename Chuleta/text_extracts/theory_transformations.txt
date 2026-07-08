@@ -1,0 +1,94 @@
+      Theoretical Introduction to Homogeneous Transformation
+                              Matrices
+                                  Kinematics and Motion Capture
+
+
+1     Description of a Point in a 3D Reference System
+A point P in space is located via a position vector v. We can describe it using:
+    • Cartesian coordinates: (x, y, z).
+    • Spherical coordinates: (r, θ, φ), where r is the magnitude, θ the elevation, and φ the
+      azimuth.
+
+
+2     Basis of the 3D Space
+The basis is formed by three mutually perpendicular unit vectors: {i, j, k}. Any vector v is
+expressed as a linear combination:
+                                        v = vx i + vy j + vz k
+
+
+3     Vector Decomposition Properties
+The components are obtained through the dot product (·):
+    • vx = v · i = kvk cos(αx )
+    • vy = v · j = kvk cos(αy )
+    • vz = v · k = kvk cos(αz )
+In the case of a unit vector n (where knk = 1):
+                                        n = nx i + ny j + nz k
+with nx = cos(αx ), ny = cos(αy ), and nz = cos(αz ).
+
+
+4     Rotation Matrix Description A
+                                  BR
+
+Consider a new reference system {B} with basis {i0 , j0 , k0 } and a common origin with {A}. We
+describe the orientation of {B} relative to {A} by expressing the new basis vectors in terms of
+the original ones:                       0
+                                           i · i j0 · i k0 · i
+                                                                  
+                                 A       i0 · j j0 · j k0 · j 
+                                 BR =
+                                           i0 · k j 0 · k k 0 · k
+Properties for Verification:
+    1. The dot product of column i and column j is δij (Kronecker delta), as they are dot
+       products of the orthonormal basis vectors of {B}.
+    2. The same applies to the rows.
+    3. The determinant is always +1.
+
+                                                  1
+5     Dual Role of the Rotation Matrix
+    1. Description: It defines the orientation of B relative to A.
+
+    2. Coordinate Transformation: If a vector V is described in {A} as A V and in {B} as
+       B V, then:
+                                      A
+                                        V = (A    B
+                                             B R) V
+
+                                0
+Key Notation: S v = (SS 0 R) S v. The upper-index denotes the reference system from which
+the description is made, and the lower-index identifies the system being described.
+
+
+6     Homogeneous Transformation Matrix (4x4)
+When system {B} is displaced relative to {A}, we extend the matrix to 4x4. The matrix A     BT
+includes the position of the origin of B (as seen from A) in the first three rows of the fourth
+column, and a bottom row {0, 0, 0, 1}.
+                                           A
+                                               P = (A   B
+                                                    BT ) P
+
+
+7     Elementary Transformation Matrices
+These include T (x), T (y), T (z) for translations and R(x), R(y), R(z) for rotations. For example:
+                                                                 
+                                               cos θ − sin θ 0 0
+                                             sin θ cos θ 0 0
+                                 R(z, θ) =  0
+                                                                  
+                                                        0     1 0
+                                                 0      0     0 1
+
+8     Composition of Transformations
+For a chain {0} → {1} → · · · → {N }:
+                                    0      0     1            N −1
+                                    N T = (1 T )(2 T ) . . . (N    T)
+
+
+9     Conclusion
+This allows us to solve any 3D geometric problem using only elementary matrices, which is the
+core mechanism for processing skeletal hierarchies.
+
+
+
+
+                                                   2
+

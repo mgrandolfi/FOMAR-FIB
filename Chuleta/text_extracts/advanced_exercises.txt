@@ -1,0 +1,41 @@
+Advanced Problems: Homogeneous Transformations & Kine-
+matics
+ 1. Inverse Kinematics of a 2-DOF Arm: A robotic limb (or BVH joint chain) has two
+    segments of lengths L1 and L2 . The first joint is at the origin {0}, and the second joint
+    {2} is at the end of L1 . If the end-effector must reach a point (x, y) in the plane, find
+    the analytical expressions for the joint angles θ1 and θ2 using the cosine rule and the
+    transformation matrix 02 T .
+
+ 2. Euler Angles and Gimbal Lock: In BVH files, rotations are often given in ZXY order.
+    Construct the full rotation matrix R = Rz (φ)Rx (θ)Ry (ψ). Prove mathematically what
+    happens to the degrees of freedom when the middle angle θ = 90◦ .
+
+ 3. Relative Transformation Extraction: You are given two world-space matrices for a
+    ”Parent” (W                    W
+              P T ) and a ”Child” (C T ) joint. Derive the formula for the local transformation
+           P
+    matrix C T (the matrix that describes the child relative to the parent) and compute it if:
+                      W                  W                        ◦
+                      P T = T (z, 10),   C T = T (z, 10) · R(z, 45 ) · T (x, 5)
+
+
+ 4. 
+    The Rigid
+             Body Transform Inversion:        Given a general homogeneous matrix H =
+                                               RT −RT p
+                                                          
+      R p                                  −1
+              , prove that its inverse is H =               . Apply this to find the coordi-
+      0T 1                                     0T     1
+    nates of the World Origin as seen from a camera located at (0, 5, 10) looking directly at
+    the origin.
+
+ 5. Helical/Screw Motion: A joint performs a simultaneous rotation of ω rad/s around
+    the Z-axis and a translation of v m/s along the same Z-axis. Express the position of a
+    point B P = [1, 0, 0, 1]T as a function of time t in the base frame {A}.
+
+
+
+
+                                              1
+

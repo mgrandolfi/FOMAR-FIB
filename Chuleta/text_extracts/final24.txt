@@ -1,0 +1,112 @@
+                                       Final FoMAR exam
+
+                                               June 11, 2024
+
+
+
+
+Problem 1
+For the shoulder-arm system displayed in the gure:
+   a) Find and plot the DH reference systems attached to each element, and provide the corresponding Denavit-
+Hartenberg table.
+   b) Describe how to obtain the Jacobian elements
+                                   ∂Xa
+                                                 a = ({1, 4}, {2, 4}, {3, 4})
+                                   ∂θj j=1
+
+    for Xa = {hand position} providing the content of the matrices relevant to the calculation. Complete the
+calculation of the numerical values for θ1 = θ2 = θ3 = θ4 = 0.
+    c) Check the numerical calculation based on 4 × 4 elementary homogeneous transformations and derivatives
+versus a direct calculation of ∆X
+                               ∆θ1 taking into account the special values θ1 = θ2 = θ3 = θ4 = 0.
+                                 a
+
+
+
+
+   Note:
+   The rst degree of freedom θ1 produces a movement of bringing the upper arm forward,
+   The second degree of freedom θ2 produces a movement of lowering down the arm,
+   The third degree of freedom θ3 produces a movement of rising up the forearm,
+   The last degree of freedom θ4 produces a movement of the forearm in the plane perpendicular to that
+   produced by the θ3 movement.
+
+
+
+
+                                                      1
+Problem 2
+A car loses control at high speed and crashes into an undistortable wall. A point on the lower part of the car's
+structure gets stuck on the wall, causing a violent rotation around the point of collision. Consider two reference
+systems, one which we will call {C} xed to the car, with its origin at its center of mass, and a second one,
+at rest, which we call {O} (observer) with its origin at the point where the lower part of the car's structure
+impacts, and axes parallel to those of {C}.
+    The location of the impact point in the {C} system is   given by the homogeneous
+                                                                                        transformation matrix at
+                                                       1            0    0 −0.6
+                                                       0            1    0 0.0 
+the moment of impact (displacements in meters): C
+                                                     
+                                                OT =  0
+                                                                               
+                                                                    0    1 −0.1 
+                                                       0            0    0  1
+    The car mass distribution is given by the inertia matrix measured in the CM system {C}, which has the
+values
+                                                     CM
+                                                                  
+                                                    I11        0         0
+                                             CM                CM
+                                         I        = 0        I22        0    
+                                                      0        0         CM
+                                                                        I33
+with I11
+       CM ,I CM ,I CM given by I
+            22    33               11 = 3872 Kg m I22 = 1800 Kg m I33 = 4802 Kg m . The car mass is
+                                                    2                    2                   2
+
+M = 800 Kg . The center of mass velocity and angular velocity before the impact, in the observer's reference
+system, are respectively: −
+                          →v 0 = (4, 75, 0.5) m/s , −
+                                                    →
+                                                    ω = (0, 0.2, 0.5) rad/s
+    With the given data, determine, always in the observer's reference system:
+    1) The total angular momentum of the car, as seen and described in the coordinate system with origin at
+the point of contact with the wall, just before the impact.
+    2) The angular momentum of the car and its angular velocity, just after the impact, in the observer's reference
+frame. Justify your answer.
+    3) The velocity of the car's center of mass, just after the impact, in the same frame.
+
+
+
+    Note: We recall from theory that when a body is rotatingPwith an angular velocity ω = (w1 , w2 , w3 ), the
+angular momentum measured in the CM system is LCM       = b Iab CM w where a, b = (1, 2, 3). For any other
+                                                    a                b
+                                           →
+                                           −  →
+                                              −        →
+                                                       −         →CM
+                                                                 −
+system, the total angular momentum is L = M r CM × v CM + L            . It can be shown (and you may use)
+the result that the inertia matrix is then
+                          CM                            (d22 + d23 ) −d1 d2
+                                                                                      
+                         I11         0        0                              −d1 d3
+                    O               CM            + M  −d1 d2 (d21 + d23 ) −d2 d3 
+                   I =    0       I22        0
+                           0         0        CM
+                                             I33         −d1 d3      −d2 d3 (d21 + d22 )
+
+where {d1 , d2 , d3 } = −
+                        →
+                        r CM , the CM position in the system {O}. Additionaly, if the origin of {O}
+                                                                                                 P coincides  with
+the instantaneous center of rotation, the angular momentum in this system is given by LO    a  =    I O w , ie, the
+                                                                                                   b ab  b
+same mathematical expression obtained for the CM system.
+
+
+
+
+                                                          2
+
